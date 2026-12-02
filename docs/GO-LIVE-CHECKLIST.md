@@ -163,11 +163,20 @@ Add these variables for **Preview** environment:
    - Phone: Real or test format `(555) 555-5555`
    - Special requests: Optional
 
-6. **Submit payment** (Stripe Test Mode):
+6. **Submit payment**:
+   
+   **If Stripe is in TEST MODE**:
    - **Test Card**: `4242 4242 4242 4242`
    - **Expiry**: Any future date (e.g., `12/28`)
    - **CVC**: Any 3 digits (e.g., `123`)
    - **ZIP**: Any 5 digits (e.g., `92104`)
+   
+   **If Stripe is in LIVE MODE** (most likely):
+   - ⚠️ **Test cards will NOT work**
+   - Use a **REAL credit card**
+   - Book the cheapest option (1 night, low-season property)
+   - You WILL be charged (plan to cancel and refund immediately)
+   - Expected charge: $200-500 depending on property
 
 7. **Click "Complete Booking"**
 
