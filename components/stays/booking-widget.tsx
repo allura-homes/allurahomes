@@ -104,7 +104,8 @@ export function BookingWidget({ property }: BookingWidgetProps) {
 
   const handleCheckoutComplete = (
     reservationId: string,
-    confirmationCode: string
+    confirmationCode: string,
+    guestEmail: string
   ) => {
     setShowCheckout(false)
     
@@ -122,7 +123,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       nights: String(quote!.nights),
       total: String(quote!.total),
       currency: quote!.currency,
-      guestEmail: 'guest@example.com', // This will be from checkout form
+      guestEmail,
     })
     
     router.push(`/stays/${property.slug}/confirmation?${params}`)

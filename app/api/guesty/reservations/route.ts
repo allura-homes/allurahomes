@@ -70,10 +70,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate payment method
-    if (!['guesty_pay', 'stripe'].includes(paymentMethod)) {
+    // Validate payment method (Stripe only for this implementation)
+    if (paymentMethod !== 'stripe') {
       return NextResponse.json(
-        { error: 'Invalid payment method. Must be guesty_pay or stripe' },
+        { error: 'Invalid payment method. Must be stripe' },
         { status: 400 }
       )
     }

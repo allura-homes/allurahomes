@@ -40,30 +40,33 @@ GUESTY_BE_CLIENT_SECRET=xyz789...
 
 ---
 
-## Step 2: Configure Payment Processing
+## Step 2: Configure Payment Processing with Stripe
 
-The Booking Engine API supports two payment methods:
+The checkout flow uses **Stripe** as the payment processor via Guesty's connected account.
 
-### Option A: GuestyPay (Recommended)
-
-1. In Guesty: **Settings** → **Payments** → **GuestyPay**
-2. Complete merchant onboarding
-3. Set default payment processor to **GuestyPay**
-4. Test with a sandbox transaction
-
-### Option B: Stripe Connected Account
+### Stripe Configuration
 
 1. In Guesty: **Settings** → **Payments** → **Stripe**
-2. Connect your Stripe account
-3. Enable **Stripe Payment Intents API**
-4. Configure webhook endpoints (Guesty handles this)
+2. If not already connected, click **"Connect with Stripe"**
+3. Complete Stripe account setup and verification
+4. Ensure **Stripe Payment Intents API** is enabled
+5. Verify webhooks are configured (Guesty handles this automatically)
 
-**Note**: The code currently uses `guesty_pay` as the payment method. To use Stripe, update:
+### Get Stripe Publishable Key
 
-```typescript
-// In checkout-modal.tsx, line ~80
-paymentMethod: 'stripe', // Change from 'guesty_pay'
-```
+1. Go to [Stripe Dashboard](https://dashboard.stripe.com)
+2. Navigate to **Developers** → **API keys**
+3. Copy your **Publishable key**:
+   - **Test mode**: `pk_test_...` (for preview/testing)
+   - **Live mode**: `pk_live_...` (for production)
+
+4. Add to Vercel environment variables:
+   ```bash
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_key_here  # Preview
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_your_key_here  # Production
+   ```
+
+**Note**: The code is configured to use Stripe exclusively. GuestyPay is not supported in this implementation.
 
 ---
 
@@ -135,50 +138,42 @@ Once credentials are set:
 
 ---
 
-## Step 6: Configure Payment Tokenization
+## Step 6: Verify Stripe Integration
 
-### For GuestyPay:
+The Stripe integration is **already implemented** using `@stripe/stripe-js`:
 
-The current implementation uses a mock token. To enable real tokenization:
+### What's Built
 
-1. Add GuestyPay SDK to the project:
-   ```bash
-   npm install @guesty/pay-sdk
-   ```
+1. **Client-side tokenization**: Card data never touches your server
+2. **Stripe Elements**: Secure, PCI-compliant card input
+3. **Mock mode**: Testing without real Stripe credentials
+4. **Production ready**: Seamlessly switches when credentials are set
 
-2. Update `checkout-modal.tsx` to initialize GuestyPay:
-   ```typescript
-   import { GuestyPay } from '@guesty/pay-sdk'
-   
-   const guestyPay = new GuestyPay({
-     clientId: process.env.NEXT_PUBLIC_GUESTY_BE_CLIENT_ID,
-     environment: 'production', // or 'sandbox'
-   })
-   
-   const paymentToken = await guestyPay.tokenizeCard({
-     cardNumber,
-     expMonth,
-     expYear,
-     cvv,
-   })
-   ```
+### How It Works
 
-### For Stripe:
+```typescript
+// 1. Load Stripe.js with publishable key
+const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
 
-1. Add Stripe SDK:
-   ```bash
-   npm install @stripe/stripe-js
-   ```
+// 2. Create card element (renders secure input)
+const elements = stripe.elements()
+const card = elements.create('card')
 
-2. Use Stripe Elements for tokenization:
-   ```typescript
-   import { loadStripe } from '@stripe/stripe-js'
-   
-   const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_KEY!)
-   const { token } = await stripe.createToken(cardElement)
-   ```
+// 3. Tokenize card on client
+const { token } = await stripe.createToken(card)
 
-**Important**: Never send raw card data to your server. Always tokenize on the client.
+// 4. Send token to Guesty Booking Engine API
+// Guesty charges the connected Stripe account
+```
+
+### No Additional Setup Required
+
+✅ Stripe.js is installed  
+✅ Tokenization is implemented  
+✅ Card data stays secure  
+✅ PCI compliance maintained  
+
+Just add your environment variables and test!
 
 ---
 

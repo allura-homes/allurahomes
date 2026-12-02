@@ -88,7 +88,7 @@ export interface ReservationRequest {
     phone: string
   }
   paymentToken: string
-  paymentMethod: 'guesty_pay' | 'stripe'
+  paymentMethod: 'stripe' // Using Stripe via Guesty's connected account
   specialRequests?: string
 }
 
@@ -340,7 +340,16 @@ export async function getQuote(request: QuoteRequest): Promise<Quote> {
 }
 
 /**
- * Create a reservation from a quote with payment
+ * Create a reservation from a quote with Stripe payment
+ * 
+ * Payment flow with Stripe via Guesty:
+ * 1. Client tokenizes card with Stripe.js using listing's publishable key
+ * 2. Send Stripe token to Guesty Booking Engine API
+ * 3. Guesty charges the connected Stripe account
+ * 4. Return reservation confirmation
+ * 
+ * API: POST /api/reservations
+ * Docs: https://booking-api-docs.guesty.com/docs/create-reservation
  */
 export async function createReservation(
   request: ReservationRequest
@@ -370,7 +379,7 @@ export async function createReservation(
       guest: request.guest,
       payment: {
         token: request.paymentToken,
-        method: request.paymentMethod,
+        provider: 'stripe', // Explicitly specify Stripe
       },
       specialRequests: request.specialRequests,
     }),
