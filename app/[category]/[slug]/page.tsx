@@ -10,29 +10,36 @@ import { HOME_COUNT_PHRASE } from '@/lib/site-config'
 const BLOG_CATEGORY_SLUGS = CANONICAL_CATEGORIES
 
 export async function generateStaticParams() {
-  const categories = await getCategories()
-  const seen = new Set<string>()
-  const params: { category: string; slug: string }[] = []
+  try {
+    const categories = await getCategories()
+    const seen = new Set<string>()
+    const params: { category: string; slug: string }[] = []
 
-  for (const cat of categories) {
-    if (!BLOG_CATEGORY_SLUGS.includes(cat.slug as any)) continue
-    const { posts } = await getPostsByCategory(cat.slug)
-    for (const post of posts) {
-      if (!BLOG_CATEGORY_SLUGS.includes(post.category.slug as any)) continue
-      
-      // Skip retired posts - they redirect via next.config.ts
-      const postPath = `/${post.category.slug}/${post.slug}`
-      if (postPath in RETIRED_POST_REDIRECTS) continue
-      
-      const key = `${post.category.slug}/${post.slug}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        params.push({ category: post.category.slug, slug: post.slug })
+    for (const cat of categories) {
+      if (!BLOG_CATEGORY_SLUGS.includes(cat.slug as any)) continue
+      const { posts } = await getPostsByCategory(cat.slug)
+      for (const post of posts) {
+        if (!BLOG_CATEGORY_SLUGS.includes(post.category.slug as any)) continue
+        
+        // Skip retired posts - they redirect via next.config.ts
+        const postPath = `/${post.category.slug}/${post.slug}`
+        if (postPath in RETIRED_POST_REDIRECTS) continue
+        
+        const key = `${post.category.slug}/${post.slug}`
+        if (!seen.has(key)) {
+          seen.add(key)
+          params.push({ category: post.category.slug, slug: post.slug })
+        }
       }
     }
-  }
 
-  return params
+    return params
+  } catch (error) {
+    // If WordPress is unavailable during build, return empty array
+    // Pages will be generated on-demand when WordPress is available
+    console.warn('[WordPress] Unable to generate static params for blog posts:', error)
+    return []
+  }
 }
 
 type Props = { params: Promise<{ category: string; slug: string }> }
