@@ -23,12 +23,7 @@
      - ⚠️ Only listings included here will be available for direct booking
      - Recommendation: Include all San Diego, Temecula, and LA properties
    
-   - **Scopes** (permissions):
-     - ✅ `bookings:read`
-     - ✅ `bookings:write`
-     - ✅ `quotes:read`
-     - ✅ `quotes:write`
-     - ✅ `listings:read`
+   - **Configuration**: Done through Marketplace UI (no separate "scopes" to select)
 
 4. **Payment Settings**:
    - **Payment Provider**: Select **Stripe**
@@ -55,15 +50,21 @@
 
 ## Step 2: Stripe Configuration
 
-**Location**: Stripe Dashboard → **Developers** → **API Keys**
+**Location**: [Stripe Dashboard](https://dashboard.stripe.com) → **Developers** → **API Keys**
 
-1. **Get Publishable Key**:
+1. **Check Stripe Mode** (top-left corner of dashboard):
+   - If toggle shows **"TEST MODE"**: You're in test mode
+   - If toggle shows **"LIVE MODE"** (or no toggle): You're in live mode
+   - ⚠️ **This determines whether test cards will work**
+
+2. **Get Publishable Key**:
    - Look for **Publishable key** (starts with `pk_live_...` or `pk_test_...`)
-   - For initial testing: Use **Test mode** key (`pk_test_...`)
+   - For initial testing: Use **Test mode** key (`pk_test_...`) if available
    - For production: Use **Live mode** key (`pk_live_...`)
    - Copy the key
+   - **Important**: This is YOUR Stripe key from your dashboard, not from Guesty
 
-2. **Verify Guesty Connection**:
+3. **Verify Guesty Connection**:
    - Stripe Dashboard → **Connect** → **Connected accounts**
    - Should show Guesty as a connected platform
    - If not: Contact Guesty support to establish connection
@@ -360,9 +361,10 @@ Add these variables for **Preview** environment:
 ### Before Go-Live, Verify:
 
 #### 1. Rate Limits
-- **Guesty API**: 1000 requests/hour (should be sufficient)
-- **Stripe API**: 100 requests/second (more than enough)
+- **Guesty Booking Engine API**: Rate limits apply (not publicly documented)
+- **Stripe API**: 100 requests/second (more than sufficient)
 - **Monitor**: Vercel Functions logs for 429 errors
+- **If rate limiting occurs**: Implement exponential backoff in code
 
 #### 2. Listings Enabled
 - All properties shown on `/stays` have:
