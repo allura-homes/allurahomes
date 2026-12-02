@@ -4,14 +4,14 @@ export type FAQ = { question: string; paragraphs: string[]; link?: { text: strin
 
 export const ranchoSantaFeContent = {
   seo: {
-    title: 'Rancho Santa Fe & Fairbanks Ranch Luxury Vacation Rental Management | Allura Homes',
+    title: 'Rancho Santa Fe & Fairbanks Ranch Vacation Rental Management | Allura Homes',
     description:
       'Discreet vacation rental management for Rancho Santa Fe and Fairbanks Ranch estates. Covenant-aware short stays or furnished 30+ night stays. Free earnings report.',
     url: 'https://www.allurahomes.com/rancho-santa-fe-vacation-rental-management',
   },
   hero: {
     eyebrow: 'Rancho Santa Fe & Fairbanks Ranch vacation rental management',
-    title: 'Luxury Vacation Rental Management for Rancho Santa Fe & Fairbanks Ranch Estates',
+    title: 'Vacation Rental Management for Rancho Santa Fe & Fairbanks Ranch Estates',
     subtitle:
       'Quiet, careful management for estates in the Covenant of Rancho Santa Fe and Fairbanks Ranch, whether you host short stays or furnished stays of 30+ nights.',
   },

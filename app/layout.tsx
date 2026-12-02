@@ -79,7 +79,7 @@ export const metadata: Metadata = {
     siteName: 'Allura Homes',
     title: 'Allura Homes | Distinguished by Design - Boutique Vacation Rental Management',
     description:
-      'California\'s premier white-glove, boutique vacation rental management. Superhost-certified with 13+ years of experience improving rental income.',
+      'California\'s premier boutique vacation rental management. Superhost-certified with 13+ years of experience improving rental income.',
     images: [
       {
         url: '/images/og-image.jpg',
@@ -95,7 +95,7 @@ export const metadata: Metadata = {
     creator: '@AlluraHomes',
     title: 'Allura Homes | Distinguished by Design',
     description:
-      'California\'s premier white-glove vacation rental management. Superhost-certified with 13+ years of experience.',
+      'California\'s premier boutique vacation rental management. Superhost-certified with 13+ years of experience.',
     images: ['/images/og-image.jpg'],
   },
   category: 'Property Management',

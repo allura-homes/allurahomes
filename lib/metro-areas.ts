@@ -202,7 +202,7 @@ export const METRO_AREAS: MetroArea[] = [
     heroAccent: 'Desert Getaway Markets',
     heroTitle: 'Coachella Valley\nProperty Management',
     heroSubtitle:
-      'From the mid-century glamour of Palm Springs to the sprawling desert estates of Palm Desert, Allura brings white-glove management to the Coachella Valley.',
+      'From the mid-century glamour of Palm Springs to the sprawling desert estates of Palm Desert, Allura brings attentive, hands-on management to the Coachella Valley.',
     intro: {
       heading: 'Why the Coachella Valley?',
       paragraphs: [
