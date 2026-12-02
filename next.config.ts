@@ -3,11 +3,6 @@ import { SWITCH_PAGE_PATH } from './lib/site-config'
 import { RETIRED_POST_REDIRECTS } from './lib/retired-posts'
 
 const nextConfig: NextConfig = {
-  typescript: {
-    // Skip type checking during builds - admin routes have pre-existing type errors
-    // that require DATABASE_URL to fix properly
-    ignoreBuildErrors: true,
-  },
   async redirects() {
     return [
       { source: '/tag/luxury-rentals', destination: '/hosting', statusCode: 301 },

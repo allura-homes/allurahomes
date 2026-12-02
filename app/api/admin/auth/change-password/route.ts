@@ -26,10 +26,9 @@ export async function POST(request: Request) {
     }
 
     // Get current password hash
-    const results = await sql`
+    const [userData] = await sql`
       SELECT password_hash FROM command_users WHERE id = ${user.id}
-    ` as unknown as Array<{ password_hash: string }>
-    const userData = results[0]
+    `
 
     if (!userData) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
