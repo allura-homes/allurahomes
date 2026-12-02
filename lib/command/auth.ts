@@ -92,13 +92,13 @@ export async function getCurrentUser(): Promise<User | null> {
       SELECT id, email, name, role 
       FROM command_users 
       WHERE id = ${payload.userId}
-    `
+    ` as unknown as User[]
     
     console.log('[v0] getCurrentUser - users found:', users.length)
     
     if (users.length === 0) return null
     
-    return users[0] as User
+    return users[0]
   } catch (error) {
     console.error('[v0] getCurrentUser error:', error)
     return null
@@ -113,7 +113,7 @@ export async function verifyCredentials(email: string, password: string): Promis
       SELECT id, email, name, role, password_hash 
       FROM command_users 
       WHERE email = ${email}
-    `
+    ` as unknown as Array<User & { password_hash: string }>
     console.log('[v0] verifyCredentials - users found:', users.length)
     
     if (users.length === 0) return null

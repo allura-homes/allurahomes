@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Stripe Integration for Guesty Booking Engine API
  * 
