@@ -5,15 +5,15 @@ export type FAQ = { question: string; paragraphs: string[]; link?: { text: strin
 
 export const boutiqueContent = {
   seo: {
-    title: 'Boutique Vacation Rental Management San Diego | Allura',
-    description: `Boutique San Diego management since 2013. ${HOME_COUNT_PHRASE_CAPITALIZED} under management. Airbnb Superhost. Furnished 30+ night stays.`,
+    title: 'San Diego Airbnb & Vacation Rental Management | Allura',
+    description: `4.9 stars in 2025. Boutique Airbnb and Vrbo management in San Diego since 2013. ${HOME_COUNT_PHRASE_CAPITALIZED}. Furnished 30+ night stays.`,
     url: 'https://www.allurahomes.com/san-diego-vacation-rental-management',
   },
   header: { brand: 'ALLURA', brandAccent: 'HOMES', home: 'Home', breadcrumb: 'San Diego Vacation Rental Management' },
   cta: { primary: 'Get My Free Income Report', secondary: 'Book a 30-Minute Call' },
   hero: {
     eyebrow: 'San Diego vacation rental management',
-    title: 'Boutique vacation rental management in San Diego.',
+    title: 'Boutique Airbnb and vacation rental management in San Diego.',
     emphasis: 'Small portfolio. Serious results.',
     lede: 'A boutique San Diego team. Nightly stays and furnished 30+ night stays. A manager who picks up the phone.',
     body: `Big national managers can run 200+ properties. The biggest have thousands of doors, and we don't want you to feel like a number. ${HOME_COUNT_PHRASE_CAPITALIZED} managed like they are our own.`,
@@ -146,7 +146,7 @@ export const boutiqueStructuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': ['Organization', 'LocalBusiness'], '@id': organizationId, name: 'Allura Homes', url: 'https://www.allurahomes.com', description: `Boutique vacation rental management in San Diego. ${HOME_COUNT_PHRASE_CAPITALIZED} managed like they are our own.`, foundingDate: '2013', telephone: PRIMARY_PHONE_E164, areaServed: MARKETS.map(name => ({ '@type': 'City', name })), sameAs: ['https://www.instagram.com/allurahomes', 'https://www.facebook.com/allurahomes.us', 'https://www.linkedin.com/company/82304816', AIRBNB_PROFILE_HREF] },
-    { '@type': 'WebPage', '@id': `${c.seo.url}#webpage`, url: c.seo.url, name: c.seo.title, description: c.seo.description, dateModified: '2026-11-17', about: { '@id': organizationId }, primaryImageOfPage: { '@type': 'ImageObject', url: 'https://www.allurahomes.com/images/boutique/hero.jpg' }, speakable: { '@type': 'SpeakableSpecification', cssSelector: ["[data-speakable='answer-first']", "[data-speakable='answer-card']", 'h1'] } },
+    { '@type': 'WebPage', '@id': `${c.seo.url}#webpage`, url: c.seo.url, name: c.seo.title, description: c.seo.description, dateModified: '2026-12-01', about: { '@id': organizationId }, primaryImageOfPage: { '@type': 'ImageObject', url: 'https://www.allurahomes.com/images/boutique/hero.jpg' }, speakable: { '@type': 'SpeakableSpecification', cssSelector: ["[data-speakable='answer-first']", "[data-speakable='answer-card']", 'h1'] } },
     { '@type': 'FAQPage', '@id': `${c.seo.url}#faq`, mainEntity: boutiqueFAQs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.paragraphs.join(' ') + (faq.link ? ` ${faq.link.text}.` : '') } })) },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: c.header.home, item: 'https://www.allurahomes.com/' }, { '@type': 'ListItem', position: 2, name: c.header.breadcrumb, item: c.seo.url }] },
     ...['Vacation rental property management', 'Furnished 30+ night stay management'].map(serviceType => ({ '@type': 'Service', serviceType, areaServed: MARKETS.map(name => ({ '@type': 'City', name })), provider: { '@id': organizationId } })),
