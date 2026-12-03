@@ -62,7 +62,7 @@ export const temeculaContent = {
     countyRules: 'Temecula Valley Wine Country properties and other homes in unincorporated Riverside County fall under Riverside County rules, not City of Temecula rules. These areas may allow short-term rentals subject to county permit and TOT requirements.',
     verification: '[VERIFY: Current Riverside County STR permit and TOT requirements against official Riverside County sources. Cite the county ordinances and do not overstate.]',
     monthlyOption: 'Furnished stays of 30+ nights may be allowed inside city limits where local rules permit. We evaluate every home individually. Tell us where your home is located and we will confirm what applies.',
-    disclaimer: 'This is general information, not legal advice. Contact the City of Temecula or Riverside County to confirm your property's status and applicable rules.',
+    disclaimer: "This is general information, not legal advice. Contact the City of Temecula or Riverside County to confirm your property's status and applicable rules.",
     sources: [
       { label: 'City of Temecula', href: 'https://www.temeculaca.gov/' },
       { label: 'Riverside County', href: 'https://www.rivcocob.org/' },
