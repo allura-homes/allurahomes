@@ -162,6 +162,97 @@ export function FeesSeparate() {
   )
 }
 
+export function FeesPlatformFees() {
+  return (
+    <ContentSection>
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading accent={c.platformFees.eyebrow} title={c.platformFees.title} />
+        <div className="mt-6 space-y-6">
+          {c.platformFees.body.map(paragraph => (
+            <p key={paragraph} className="text-center text-lg leading-relaxed text-navy-deep">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {c.platformFees.items.map(item => (
+            <div key={item.title} className="rounded-xl border border-border bg-card p-6 text-card-foreground">
+              <h3 className="font-headline text-lg font-semibold text-navy-deep">{item.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              <p className="mt-3 text-xs leading-relaxed">
+                <a href={item.source.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  {item.source.label}
+                </a>
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-sm leading-relaxed text-muted-foreground italic">{c.platformFees.disclaimer}</p>
+      </div>
+    </ContentSection>
+  )
+}
+
+export function FeesNetExample() {
+  return (
+    <ContentSection muted>
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading accent={c.netExample.eyebrow} title={c.netExample.title} />
+        <p className="mt-4 text-center text-sm font-medium text-gold-dark">{c.netExample.disclaimer}</p>
+        <p className="mt-4 text-center text-lg leading-relaxed text-navy-deep">{c.netExample.intro}</p>
+        <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{c.netExample.title}</caption>
+            <thead className="bg-navy-deep text-primary-foreground">
+              <tr>
+                <th scope="col" className="p-6">Item</th>
+                <th scope="col" className="p-6">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.netExample.example.map(row => (
+                <tr key={row.label} className="border-t border-border">
+                  <th scope="row" className={`p-6 ${row.strong ? 'font-bold text-navy-deep' : 'font-medium'}`}>
+                    <div>{row.label}</div>
+                    {row.note && <div className="mt-1 text-xs font-normal text-muted-foreground">{row.note}</div>}
+                  </th>
+                  <td className={`p-6 ${row.strong ? 'font-bold text-navy-deep' : 'text-muted-foreground'}`}>{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-6 space-y-4 text-center">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {c.netExample.blendedNote.split('San Diego Airbnb income guide').map((part, i, arr) => {
+              if (i < arr.length - 1) {
+                return (
+                  <span key={i}>
+                    {part}
+                    <Link href={c.netExample.incomeGuideLink} className="underline underline-offset-4">
+                      {c.netExample.incomeGuideLinkText}
+                    </Link>
+                  </span>
+                )
+              }
+              return <span key={i}>{part}</span>
+            })}
+          </p>
+          <ul className="flex flex-wrap justify-center gap-6 text-xs">
+            {c.netExample.sources.map(source => (
+              <li key={source.href}>
+                <a href={source.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  {source.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </ContentSection>
+  )
+}
+
 export function FeesCompare() {
   return (
     <ContentSection>

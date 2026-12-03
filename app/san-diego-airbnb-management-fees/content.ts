@@ -65,6 +65,50 @@ export const feesContent = {
       { title: "The home's own operating costs", body: 'Utilities, insurance, and City license or permit fees, at the amounts charged by those providers or the City.' },
     ] satisfies ContentItem[],
   },
+  platformFees: {
+    eyebrow: 'Platform fees owners see',
+    title: 'What Airbnb and Vrbo take from hosts',
+    body: [
+      "When guests book on Airbnb or Vrbo, the platform takes a commission from the host's payout. These fees are separate from the property management fee.",
+      "Allura builds a nightly-rate markup into the listed rate to offset these platform fees, so they're paid by the guest's rate, not deducted from your base income. Here's how the platform fees work:",
+    ],
+    items: [
+      {
+        title: 'Airbnb host-only fee: 15.5%',
+        body: "Airbnb's single host-only fee is 15.5% of the booking subtotal, deducted from the host's payout. This fee is mandatory for hosts using property-management software and applies to most professional managers. Source: Airbnb Help Center, 'Service fees for Hosts'.",
+        source: { label: 'Airbnb Help Center', href: 'https://www.airbnb.com/help/article/1857' },
+      },
+      {
+        title: 'Vrbo pay-per-booking fee: 12%',
+        body: "Vrbo's pay-per-booking commission is 12% of the rental amount plus any additional fees the owner charges (excluding taxes). Some regions may see fees up to 15%. This is the most common model for professional vacation rental managers. Source: Vrbo Help, 'Understanding service fees'.",
+        source: { label: 'Vrbo Help', href: 'https://help.vrbo.com/articles/FAQ-What-are-the-fees-for-hosts' },
+      },
+    ] satisfies { title: string; body: string; source: { label: string; href: string } }[],
+    disclaimer: "These are the platform fees Airbnb and Vrbo charge hosts. Allura's management fee (20% for short-term stays) is separate and charged on the accommodation fare before channel fees.",
+  },
+  netExample: {
+    eyebrow: 'What you actually net',
+    title: 'A worked example: short-term stays in San Diego',
+    disclaimer: 'Illustrative only. This is not a forecast or a guarantee. These figures come from our San Diego Airbnb income guide, which shows the full math. Your home's numbers will differ.',
+    intro: "Here's what a San Diego home running short-term stays all year might net, using published market averages and typical operating costs:",
+    example: [
+      { label: 'Accommodation fare (gross)', value: '$90,981', note: '241 booked nights at $377.51 listed rate (66% occupancy at AirDNA's $319 average base, marked up 18.3% to offset Airbnb's 15.5% fee)' },
+      { label: 'Allura management (20%)', value: '−$18,196', note: 'Charged on accommodation fare before channel fees' },
+      { label: 'Channel fees (Airbnb 15.5%)', value: '−$14,102', note: 'Covered by the markup in the listed rate, paid by guests' },
+      { label: 'Utilities (incl. trash)', value: '−$3,600', note: '$300/month example input' },
+      { label: 'City STRO license (Tier 3)', value: '−$585/yr', note: '$41 application + $1,129 license every 2 years, annualized' },
+      { label: 'Insurance', value: '−$3,000', note: 'Illustrative; published estimates for CA short-term rentals: $1,800–$3,500/yr' },
+      { label: 'General maintenance', value: '−$1,800', note: '$150/month illustrative default for routine upkeep' },
+      { label: 'Net to owner, before mortgage and property tax', value: '$49,698', strong: true },
+    ],
+    blendedNote: "A blended calendar—nightly stays in peak season plus furnished 30+ night stays in slow months—can net $51,818 in this example. See the full worked comparison in our San Diego Airbnb income guide.",
+    incomeGuideLink: '/san-diego-airbnb-income',
+    incomeGuideLinkText: 'San Diego Airbnb income guide',
+    sources: [
+      { label: 'AirDNA San Diego market overview', href: 'https://www.airdna.co/vacation-rental-data/app/us/california/san-diego/overview' },
+      { label: 'City of San Diego STRO fees', href: 'https://www.sandiego.gov/treasurer/short-term-residential-occupancy' },
+    ],
+  },
   compare: {
     eyebrow: 'How to compare San Diego managers',
     title: 'Ask every manager the same seven questions, in writing:',
@@ -113,15 +157,33 @@ export const feesContent = {
 
 export const feesFAQs: FAQ[] = [
   {
-    question: 'What is included in Airbnb property management in San Diego?',
+    question: 'What do San Diego vacation rental managers charge?',
     paragraphs: [
-      "At Allura, the fee covers daily pricing and revenue management, listing and photography, distribution, guest screening and messaging, cleaning and maintenance coordination, permit and license paperwork, TOT collection and remittance, STRO quarterly reports for the homes we manage, and owner statements that arrive by the 10th. We charge 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights. Cleaning fees are paid by guests and passed to cleaners at the same amount. Supplies, maintenance, and repairs are billed at cost, with receipts.",
+      'Fees vary by model, and a lower headline rate can leave out services or add markups elsewhere. Compare what each fee covers and what is billed separately. Allura charges 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights, with supplies at cost.',
     ],
   },
   {
-    question: 'How much do Airbnb property managers charge in San Diego?',
+    question: 'How much does Airbnb take from hosts?',
     paragraphs: [
-      'Fees vary by model, and a lower headline rate can leave out services or add markups. Compare what each fee covers. Allura charges 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights, with supplies at cost.',
+      "Airbnb's single host-only fee is 15.5% of the booking subtotal, deducted from the host's payout. This fee is mandatory for hosts using property-management software. Allura adds a nightly-rate markup to offset this fee, so it's paid by the guest's rate, not deducted from your base income. Source: Airbnb Help Center.",
+    ],
+  },
+  {
+    question: 'How much does Vrbo charge?',
+    paragraphs: [
+      "Vrbo's pay-per-booking commission is 12% of the rental amount plus additional fees the owner charges (excluding taxes). Some regions may see fees up to 15%. This is the most common model for professional vacation rental managers. Source: Vrbo Help.",
+    ],
+  },
+  {
+    question: 'What will I actually net?',
+    paragraphs: [
+      'Take the accommodation fare, then subtract management, channel fees, utilities, license, insurance and maintenance. Our worked example above shows a San Diego home netting $49,698 running short-term stays all year, or $51,818 with a blended calendar (nightly stays in peak season plus furnished 30+ night stays in slow months). Your home's number depends on its location, size, license and season.',
+    ],
+  },
+  {
+    question: 'What is included in Airbnb property management in San Diego?',
+    paragraphs: [
+      "At Allura, the fee covers daily pricing and revenue management, listing and photography, distribution, guest screening and messaging, cleaning and maintenance coordination, permit and license paperwork, TOT collection and remittance, STRO quarterly reports for the homes we manage, and owner statements that arrive by the 10th. We charge 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights. Cleaning fees are paid by guests and passed to cleaners at the same amount. Supplies, maintenance, and repairs are billed at cost, with receipts.",
     ],
   },
   {
