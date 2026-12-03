@@ -28,7 +28,7 @@ export const temeculaContent = {
     proseAnswer: `Allura Homes manages vacation rentals in Temecula Valley Wine Country and surrounding unincorporated Riverside County areas where short-term rentals are allowed under county rules. The City of Temecula prohibits short-term rentals inside city limits. Allura handles Riverside County permits, TOT filing, dynamic pricing, guest relations, and owner statements. Furnished stays of 30+ nights are an option inside city limits only where local rules allow. Fees are 20% of the accommodation fare for short-term stays and from 15% for furnished 30+ night stays, with supplies billed at cost.`,
     regulations: {
       title: 'Temecula regulations',
-      description: 'The City of Temecula prohibits short-term rentals inside city limits. Temecula Valley Wine Country and other unincorporated Riverside County areas fall under Riverside County short-term rental rules. [VERIFY: Current Riverside County STR permit and TOT requirements against official county sources.] Allura serves as the local contact for homes we manage.',
+      description: 'The City of Temecula prohibits short-term rentals inside city limits. Temecula Valley Wine Country and other unincorporated Riverside County areas fall under Riverside County Ordinance 927.3, which requires a Short-Term Rental Certificate from the Planning Department. The initial certificate costs $1,077, with annual renewals at $775. Riverside County charges 10% transient occupancy tax (TOT) on stays of 30 days or less, filed quarterly with the Treasurer-Tax Collector. Allura serves as the local contact for homes we manage.',
     },
     fees: {
       title: 'Fees',
@@ -40,7 +40,7 @@ export const temeculaContent = {
     },
     portfolio: {
       title: 'Portfolio',
-      description: `${HOME_COUNT_PHRASE_CAPITALIZED}. Local since 2013. Temecula-area homes include [VERIFY: Check site data for property names like Que Syrah Temecula and Murrieta homes].`,
+      description: `${HOME_COUNT_PHRASE_CAPITALIZED}. Local since 2013. Our Temecula-area portfolio includes homes in Murrieta, Menifee, and unincorporated Wine Country areas.`,
     },
     proof: {
       title: 'Proof',
@@ -58,33 +58,36 @@ export const temeculaContent = {
   },
   regulations: {
     eyebrow: 'Temecula regulations', title: 'Where you can run short-term rentals in Temecula',
-    cityBan: "The City of Temecula prohibits short-term rentals inside city limits. Homes located within the city's incorporated boundaries cannot be rented for stays of less than 30 days.",
-    countyRules: 'Temecula Valley Wine Country properties and other homes in unincorporated Riverside County fall under Riverside County rules, not City of Temecula rules. These areas may allow short-term rentals subject to county permit and TOT requirements.',
-    verification: '[VERIFY: Current Riverside County STR permit and TOT requirements against official Riverside County sources. Cite the county ordinances and do not overstate.]',
-    monthlyOption: 'Furnished stays of 30+ nights may be allowed inside city limits where local rules permit. We evaluate every home individually. Tell us where your home is located and we will confirm what applies.',
-    disclaimer: "This is general information, not legal advice. Contact the City of Temecula or Riverside County to confirm your property's status and applicable rules.",
+    cityBan: "The City of Temecula prohibits short-term rentals inside city limits. Under Temecula Municipal Code § 17.34.010, a short-term rental means occupancy for less than thirty consecutive calendar days. Rentals of 31 days or more are not considered short-term rentals and may be allowed in residential zones.",
+    countyRules: 'Temecula Valley Wine Country properties and other homes in unincorporated Riverside County fall under Riverside County Ordinance 927.3, which requires an annual Short-Term Rental Certificate from the Planning Department before advertising or operating a short-term rental. Initial certificate: $1,077; annual renewal: $775.',
+    totRequirements: 'Riverside County charges 10% transient occupancy tax (TOT) on stays of 30 days or less in unincorporated areas. Operators must register with the Treasurer-Tax Collector and file quarterly returns.',
+    monthlyOption: 'Furnished stays of 31 days or more may be allowed inside city limits as they fall outside the municipal code's short-term rental definition. We evaluate every home individually. Tell us where your home is located and we will confirm what applies.',
+    disclaimer: "This is general information, not legal advice. Contact the City of Temecula Planning Department or Riverside County to confirm your property's status and applicable rules.",
     sources: [
-      { label: 'City of Temecula', href: 'https://www.temeculaca.gov/' },
-      { label: 'Riverside County', href: 'https://www.rivcocob.org/' },
+      { label: 'City of Temecula Short-Term Rentals', href: 'https://temeculaca.gov/1241/Short-term-Rentals' },
+      { label: 'Temecula Municipal Code § 17.34.010', href: 'https://ecode360.com/42694080' },
+      { label: 'Riverside County Ordinance 927.3', href: 'https://rivcocob.org/sites/g/files/aldnop311/files/2026-09/927.3.pdf' },
+      { label: 'Riverside County STR Program', href: 'https://planning.rctlma.org/short-term-rental-program' },
+      { label: 'Riverside County TOT', href: 'https://countytreasurer.org/tax-collector/transient-occupancy-tax' },
     ],
   },
   services: {
     eyebrow: 'What Allura handles', title: 'Full-service management for Temecula Wine Country',
-    lede: "Complete management for homes in unincorporated Riverside County where short-term rentals are allowed, and furnished 30+ night stays inside city limits where permitted.",
+    lede: "Complete management for homes in unincorporated Riverside County where short-term rentals are allowed, and furnished 31+ day stays inside city limits where permitted.",
     items: [
-      { title: 'Permits and TOT filing', body: '[VERIFY: Riverside County permit process.] Allura handles Riverside County permits and TOT filing for the homes we manage.' },
+      { title: 'Permits and TOT filing', body: 'Allura handles Riverside County Short-Term Rental Certificate applications and renewals (Ordinance 927.3), and quarterly TOT filing with the Treasurer-Tax Collector for the homes we manage.' },
       { title: 'Local contact', body: "Allura can be your home's local contact, available 24/7. Under 5 minute average response time." },
       { title: 'Pricing and revenue management', body: 'Daily human-led dynamic pricing updated daily, with distribution across Airbnb, Vrbo, Booking.com, Google Vacation Rentals, and direct booking.' },
       { title: 'Guest screening and support', body: 'Vetting guests, 24/7 messaging, move-in coordination, and conflict resolution.' },
       { title: 'Cleaning and maintenance coordination', body: 'Turnover cleanings, repairs, and preventative upkeep.' },
       { title: 'Photography and listings', body: 'Professional HDR photography and listing copywriting.' },
       { title: 'Owner reporting', body: 'Statements by the 10th of each month, real-time owner portal, monthly check-ins, and quarterly reviews.' },
-      { title: 'Furnished 30+ night stays', body: 'Inside city limits where allowed: furnished stays for travel nurses, corporate guests, insurance-displaced households, and relocating families.' },
+      { title: 'Furnished 31+ day stays', body: 'Inside city limits where permitted: furnished stays for travel nurses, corporate guests, insurance-displaced households, and relocating families.' },
     ] satisfies ContentItem[],
   },
   homes: {
     eyebrow: "Allura's Temecula-area homes", title: 'Wine Country properties we manage',
-    description: '[VERIFY: Check site data for Temecula-area property names such as Que Syrah Temecula and Murrieta homes. Do not invent counts.] Our Temecula-area portfolio includes homes in Murrieta, Menifee, and unincorporated Wine Country areas where short-term rentals are allowed.',
+    description: 'Our Temecula-area portfolio includes homes in Murrieta, Menifee, and unincorporated Wine Country areas where short-term rentals are allowed under Riverside County rules.',
     evaluation: "We evaluate every home individually. Tell us about yours and we'll confirm what applies at your address.",
   },
   fees: {
@@ -105,19 +108,22 @@ export const temeculaContent = {
     labels: ['Step 1', 'Step 2'],
   },
   sources: [
-    { label: 'City of Temecula', href: 'https://www.temeculaca.gov/' },
-    { label: 'Riverside County', href: 'https://www.rivcocob.org/' },
+    { label: 'City of Temecula Short-Term Rentals', href: 'https://temeculaca.gov/1241/Short-term-Rentals' },
+    { label: 'Temecula Municipal Code § 17.34.010', href: 'https://ecode360.com/42694080' },
+    { label: 'Riverside County Ordinance 927.3', href: 'https://rivcocob.org/sites/g/files/aldnop311/files/2026-09/927.3.pdf' },
+    { label: 'Riverside County STR Program', href: 'https://planning.rctlma.org/short-term-rental-program' },
+    { label: 'Riverside County TOT', href: 'https://countytreasurer.org/tax-collector/transient-occupancy-tax' },
   ],
   footer: { brand: 'ALLURA HOMES', copyright: 'Allura Homes' },
 }
 
 export const temeculaFAQs: FAQ[] = [
-  { question: 'Can I run a vacation rental in Temecula?', paragraphs: ["It depends on your property's location. The City of Temecula prohibits short-term rentals inside city limits. Homes in Temecula Valley Wine Country and other unincorporated Riverside County areas fall under Riverside County rules, which may allow short-term rentals subject to county permits and TOT requirements. Furnished stays of 30+ nights may be allowed inside city limits where local rules permit. Tell us your address and we'll confirm what applies. This is not legal advice."] },
+  { question: 'Can I run a vacation rental in Temecula?', paragraphs: ["It depends on your property's location. The City of Temecula prohibits short-term rentals (defined as less than 30 consecutive days) inside city limits. Rentals of 31 days or more are not considered short-term rentals under the city's municipal code. Homes in Temecula Valley Wine Country and other unincorporated Riverside County areas fall under Riverside County Ordinance 927.3, which requires a Short-Term Rental Certificate and 10% TOT. Tell us your address and we'll confirm what applies. This is not legal advice."] },
   { question: 'Does Allura manage Temecula vacation rentals?', paragraphs: [`Yes, for homes in unincorporated Riverside County where short-term rentals are allowed under county rules. We also manage furnished stays of 30+ nights inside city limits where permitted. ${HOME_COUNT_PHRASE_CAPITALIZED} managed like they are our own. We evaluate every home individually.`] },
-  { question: 'What does Allura charge for Temecula properties?', paragraphs: ['Allura charges 20% of the accommodation fare guests pay for short-term stays in unincorporated areas, and from 15% for furnished stays of 30+ nights. Supplies pass through at cost, with receipts.'] },
-  { question: 'Can I rent my Temecula home for 30+ nights?', paragraphs: ['Furnished stays of 30+ nights may be allowed inside city limits where local rules permit. These are furnished stays for travel nurses, corporate guests, insurance-displaced households, and relocating families, not 1-year leases. We evaluate every home individually. This is not legal advice.'] },
+  { question: 'What does Allura charge for Temecula properties?', paragraphs: ['Allura charges 20% of the accommodation fare guests pay for short-term stays in unincorporated areas, and from 15% for furnished stays of 31+ days. Supplies pass through at cost, with receipts.'] },
+  { question: 'Can I rent my Temecula home for 31+ days?', paragraphs: ['Furnished stays of 31 days or more are not considered short-term rentals under Temecula Municipal Code § 17.34.010 and may be allowed in residential zones. These are furnished stays for travel nurses, corporate guests, insurance-displaced households, and relocating families, not 1-year leases. We evaluate every home individually. This is not legal advice.'] },
   { question: 'What is Temecula Valley Wine Country?', paragraphs: ['Temecula Valley Wine Country is the unincorporated area surrounding the City of Temecula, known for its boutique wineries, rolling vineyards, and hot-air balloon festivals. These properties fall under Riverside County rules, not City of Temecula rules.'] },
-  { question: 'Does Allura handle Riverside County permits and TOT?', paragraphs: ['[VERIFY: Riverside County permit and TOT handling.] Allura handles Riverside County permits and TOT filing for the homes we manage in unincorporated areas where short-term rentals are allowed.'] },
+  { question: 'Does Allura handle Riverside County permits and TOT?', paragraphs: ['Yes. Allura handles Riverside County Short-Term Rental Certificate applications and renewals under Ordinance 927.3, and quarterly TOT filing (10% on stays of 30 days or less) with the Treasurer-Tax Collector for the homes we manage in unincorporated areas.'] },
   { question: 'Where does Allura manage homes?', paragraphs: ["Allura manages homes in San Diego, Temecula Valley Wine Country and surrounding unincorporated Riverside County areas, Palm Springs, Los Angeles, Ojai, Napa, and Oakland. Rules differ by city and county, so tell us where your home is and we'll tell you how it works there."] },
 ]
 
