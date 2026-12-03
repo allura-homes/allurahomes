@@ -1,8 +1,8 @@
 import { BRAND } from '@/lib/constants'
-import { BOOK_A_CALL_HREF, MARKETS, PRIMARY_PHONE_E164, SWITCH_PAGE_PATH, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
+import { BOOK_A_CALL_HREF, MARKETS, PRIMARY_PHONE_E164, SWITCH_PAGE_PATH, FEES_PAGE_HREF, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
 
 type ContentItem = { title: string; body: string }
-type FAQ = { question: string; paragraphs: readonly string[] }
+type FAQ = { question: string; paragraphs: readonly string[]; link?: { text: string; href: string } }
 
 export const switchContent = {
   seo: {
@@ -119,7 +119,7 @@ export const switchContent = {
     disclaimer: 'This is not legal advice.', jurisdiction: 'Rules described apply to the City of San Diego only.',
     items: [
       { question: 'How do I switch vacation rental managers in San Diego?', paragraphs: ['Start with your current contract: check the notice period, how written notice must be delivered, and who owns the listings and reviews. In the City of San Diego, the Host files the STRO License Local Contact Update Form within 30 days of a local-contact change, and updates exterior signage and license numbers on advertisements. Agree in writing how booked stays are handled, then hand over access, pricing and guest messaging on a set date. Allura\'s owner agreement is month-to-month, with a mutual 30-day written notice and no termination fee.'] },
-      { question: 'What does it cost to switch to Allura Homes?', paragraphs: ['Allura charges 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights. Supplies pass through at cost, with receipts.'] },
+      { question: 'What does it cost to switch to Allura Homes?', paragraphs: ['Allura charges 20% of the accommodation fare the guest pays for short-term stays, and from 15% for furnished stays of 30+ nights. Supplies pass through at cost, with receipts.'], link: { text: "See the full list of what's included", href: FEES_PAGE_HREF } },
       { question: 'How long does it take to switch property managers?', paragraphs: ['Your current contract\'s notice period sets the timeline, commonly 30 to 90 days, depending on that agreement. Preparation runs in parallel during that window: market analysis, pricing strategy, photography, listing optimization and smart-lock setup. The home should be ready for guests the day the handover takes effect. Once you are with Allura, the owner agreement is month-to-month, and either side may end it with thirty (30) days\' written notice.'] },
       { question: 'What happens to my existing bookings when I switch?', paragraphs: ['Confirmed guests should keep their stays. Usually the outgoing manager services arrivals inside the notice period and the new manager takes stays after the cutoff. Many agreements still owe the old manager commission on stays booked during their term, so settle how each reservation is handled, and paid, in writing before you give notice.'] },
       { question: 'Will I keep my Airbnb reviews and listing?', paragraphs: ["It depends on whose account owns the listing. If the listing is yours and your manager is a co-host, Airbnb says removing them leaves your listing and future reservations with you. If it sits on the manager\'s account, reviews generally don\'t move. Vrbo can transfer reviews to a new listing for the same address."] },

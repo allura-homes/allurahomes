@@ -25,6 +25,8 @@ export const SWITCH_PAGE_PATH = '/property-management/switch-property-managers-s
 export const SWITCH_PAGE_HREF = SWITCH_PAGE_PATH
 export const AIRBNB_PROFILE_HREF = 'https://www.airbnb.com/users/profile/1462510352178210196'
 export const BOUTIQUE_PAGE_PATH = '/san-diego-vacation-rental-management'
+export const FEES_PAGE_PATH = '/san-diego-airbnb-management-fees'
+export const FEES_PAGE_HREF = FEES_PAGE_PATH
 
 export const PRIMARY_PHONE_CONFIRMED = true
 

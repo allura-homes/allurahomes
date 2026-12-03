@@ -1,4 +1,4 @@
-import { AIRBNB_PROFILE_HREF, MARKETS, PRIMARY_PHONE_E164, SHOW_FEES, SHOW_TRIAL, SWITCH_PAGE_HREF, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
+import { AIRBNB_PROFILE_HREF, MARKETS, PRIMARY_PHONE_E164, SHOW_FEES, SHOW_TRIAL, SWITCH_PAGE_HREF, FEES_PAGE_HREF, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
 
 export type ContentItem = { title: string; body: string }
 export type FAQ = { question: string; paragraphs: string[]; link?: { text: string; href: string } }
@@ -37,6 +37,7 @@ export const boutiqueContent = {
     included: {
       title: "What's included",
       description: "Listing and pricing, guest communication, cleaning coordination, maintenance, and owner statements. Dynamic pricing is updated daily. Permit and license management and TOT collection and remittance are included. Allura can be the home's local contact.",
+      link: { text: "See what's included in the fee, line by line", href: FEES_PAGE_HREF },
     },
     portfolio: {
       title: 'Portfolio',
@@ -134,7 +135,7 @@ export const boutiqueFAQs: FAQ[] = [
   { question: 'How does switching to Allura work?', paragraphs: ["Your current contract's notice period sets the start date, commonly 30 to 90 days. We prepare your home in parallel: market analysis, pricing, photography, listing optimization and smart-lock setup, so you are launch-ready in weeks, not months."], link: { text: 'Leaving a big management company? See the full switch checklist', href: SWITCH_PAGE_HREF } },
   { question: 'What happens to my existing bookings and reviews when I switch?', paragraphs: ['Confirmed guests should keep their stays, and the outgoing manager usually services arrivals inside the notice period. Settle in writing how each reservation is handled and paid. Reviews depend on whose account owns the listing: if you own it and your manager is a co-host, Airbnb says removing them leaves the listing with you.'] },
   // REMOVABLE: public use of fees needs Mike sign-off.
-  ...(SHOW_FEES ? [{ question: 'What does Allura cost?', paragraphs: ['Allura charges 20% of the accommodation fare guests pay for short-term stays, and from 15% for furnished stays of 30+ nights. Supplies pass through at cost, with receipts.'] }] : []),
+  ...(SHOW_FEES ? [{ question: 'What does Allura cost?', paragraphs: ['Allura charges 20% of the accommodation fare guests pay for short-term stays, and from 15% for furnished stays of 30+ nights. Supplies pass through at cost, with receipts.'], link: { text: "See the full list of what's included", href: FEES_PAGE_HREF } }] : []),
   { question: 'Do you manage furnished 30+ night stays for insurance, corporate and travel-nurse guests?', paragraphs: ["Yes. Allura manages furnished stays of 30+ nights for insurance-displaced households, corporate guests and travel nurses. These are furnished stays, not 1-year leases. " + (SHOW_FEES ? 'Fees start at 15%. ' : '') + "We evaluate every home individually, so tell us about yours and we'll show you what it can earn. In the City of San Diego, STRO and TOT apply to stays of less than one month. Not legal advice."] },
   { question: 'Does Allura act as my local contact in San Diego?', paragraphs: ["In the City of San Diego, a property manager can serve as a home's local contact, updated through the city's form.", "We are your home's local contact."] },
   { question: 'Where does Allura manage homes?', paragraphs: ["Allura manages homes in San Diego. Rules differ by city, so tell us where your home is and we'll tell you how it works there."] },
