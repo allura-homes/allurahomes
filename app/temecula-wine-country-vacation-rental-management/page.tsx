@@ -29,7 +29,7 @@ export default function TemeculaManagementPage() {
       <TemeculaFees />
       <TemeculaFAQ />
       <TemeculaClosing />
-      <ManagementPageLinks current="temecula" />
+      <ManagementPageLinks />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(temeculaStructuredData).replace(/</g, '\\u003c') }} />
   </div>
