@@ -8,6 +8,8 @@ import {
   FeesTable,
   FeesIncluded,
   FeesSeparate,
+  FeesPlatformFees,
+  FeesNetExample,
   FeesCompare,
   FeesMislead,
   FeesSanDiegoSpecifics,
@@ -51,6 +53,8 @@ export default function FeesPage() {
         <FeesTable />
         <FeesIncluded />
         <FeesSeparate />
+        <FeesPlatformFees />
+        <FeesNetExample />
         <FeesCompare />
         <FeesMislead />
         <FeesSanDiegoSpecifics />
