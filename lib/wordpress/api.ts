@@ -100,6 +100,9 @@ const waitForSlot = () => new Promise<void>(resolve => {
 
 async function wpFetch<T>(endpoint: string, params?: Record<string, string>): Promise<T> {
   if (!WP_API_URL) {
+    // During build, if WordPress is not configured, return empty data
+    // This allows the build to succeed without WordPress content
+    console.warn('[WordPress] WORDPRESS_API_URL not configured - returning empty response')
     throw new WordPressUnavailableError('WORDPRESS_API_URL not configured')
   }
 

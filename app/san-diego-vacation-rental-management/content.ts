@@ -21,6 +21,15 @@ export const boutiqueContent = {
     badge: `${HOME_COUNT_PHRASE_CAPITALIZED} under management`, badgeLabel: 'Like our own',
   },
   trust: ['13+ Years Hosting', 'Airbnb Superhost', 'Vrbo Premier Host', '4.9 star rating in 2025', `${HOME_COUNT_PHRASE_CAPITALIZED} managed like they are our own.`],
+  proofPoints: {
+    title: 'Proof, not promises',
+    items: [
+      { label: '4.9-star guest rating in 2025', detail: 'On our booking site, guests have left 98 reviews averaging 4.89.' },
+      { label: HOME_COUNT_PHRASE_CAPITALIZED, detail: 'Small by design. Every property gets our full attention.' },
+      { label: 'Hosting since 2013', detail: 'Over a decade of experience managing San Diego vacation rentals.' },
+      { label: 'You talk to the founder', detail: "Mike's direct line and a local team that knows your home like it's our own. Not a call center, not a ticket queue." },
+    ],
+  },
   answer: `Allura Homes is a boutique vacation rental manager in San Diego, founded in 2013. ${HOME_COUNT_PHRASE_CAPITALIZED} managed like they are our own. No owner is a number in a queue. We run short-term stays and furnished stays of 30+ nights, with statements by the 10th. Airbnb Superhost. Vrbo Premier Host.`,
   answerFirst: {
     eyebrow: 'Quick answer',

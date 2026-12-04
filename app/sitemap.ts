@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}${SWITCH_PAGE_PATH}`,
-      lastModified: contentRevision,
+      lastModified: new Date('2026-11-27'),
       changeFrequency: 'monthly',
       priority: 0.9,
     },

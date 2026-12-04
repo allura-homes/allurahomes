@@ -32,7 +32,7 @@ export default function PropertyManagementPage() {
         image="/images/hero-pm.jpg"
         accent="Full-Service Property Management"
         title="Your Property Deserves a Manager Who Actually Manages"
-        subtitle="Most property managers promise full-service. We actually deliver it. From revenue optimization to midnight guest calls, Allura handles everything."
+        subtitle="Most property managers say they are full-service. From revenue optimization to midnight guest calls, Allura handles everything."
         primaryCta={{ label: 'Book a Call', href: BRAND.calendarUrl }}
         secondaryCta={{ label: 'How It Works', href: '/how-it-works' }}
       />

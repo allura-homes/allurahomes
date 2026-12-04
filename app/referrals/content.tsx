@@ -125,8 +125,8 @@ export function ReferralsContent() {
             className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/70"
           >
             Turn your connections into commissions. When you introduce a homeowner who
-            joins Allura Homes, everyone wins, they get white-glove management and higher
-            returns, and you earn up to $3,000 in referral rewards.
+            joins Allura Homes, they get attentive management, and you earn up to $3,000
+            in referral rewards.
           </motion.p>
 
           <motion.div
