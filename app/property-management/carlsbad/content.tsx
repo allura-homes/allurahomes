@@ -29,7 +29,7 @@ const faqItems = [
   },
   {
     question: 'When do I receive my owner statements?',
-    answer: 'Monthly statements are guaranteed by the 10th of the following month. Clear revenue breakdowns, expense receipts, and proactive quarterly reviews.'
+    answer: 'Monthly statements arrive by the 10th of the following month. Clear revenue breakdowns, expense receipts, and proactive quarterly reviews.'
   },
   {
     question: 'Can you manage my Carlsbad ADU?',
@@ -209,7 +209,7 @@ export function CarlsbadContent({ metro }: { metro: MetroArea }) {
                   Owner Statements
                 </h3>
                 <p className="mt-4 leading-relaxed text-muted-foreground">
-                  Statements guaranteed by the 10th of the following month. Clear revenue breakdowns, expense receipts, and proactive quarterly reviews.
+                  Statements arrive by the 10th of the following month. Clear revenue breakdowns, expense receipts, and proactive quarterly reviews.
                 </p>
               </div>
             </AnimateOnScroll>
@@ -396,7 +396,7 @@ export function CarlsbadContent({ metro }: { metro: MetroArea }) {
 
       {/* CTA Band */}
       <CTABand
-        headline="Ready to Maximize Your Carlsbad Rental Income?"
+        headline="Ready to Raise Your Carlsbad Rental Income?"
         subtitle="Join property owners across North County who trust Allura Homes for boutique vacation rental management."
         primaryCta={{ label: 'Get Free Earnings Report', href: FREE_INCOME_REPORT_HREF }}
         secondaryCta={{ label: 'Book a Call', href: BOOK_A_CALL_HREF }}

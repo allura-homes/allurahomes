@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     'Rancho Santa Fe vacation rental management',
     'Fairbanks Ranch property management',
     'RSF Covenant rental rules',
-    'luxury estate management',
+    'estate management',
   ],
   alternates: { canonical: c.seo.url },
   openGraph: {

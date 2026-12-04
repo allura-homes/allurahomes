@@ -12,7 +12,7 @@ const differentiators = [
     points: [
       'Dedicated senior property manager',
       'Direct phone and text access',
-      'Same-day response guarantee',
+      'Same-day response',
     ],
   },
   {
