@@ -15,10 +15,17 @@ const BLOG_CATEGORY_SLUGS = [
 ]
 
 export async function generateStaticParams() {
-  const categories = await getCategories()
-  return categories
-    .filter((c) => BLOG_CATEGORY_SLUGS.includes(c.slug))
-    .map((c) => ({ category: c.slug }))
+  try {
+    const categories = await getCategories()
+    return categories
+      .filter((c) => BLOG_CATEGORY_SLUGS.includes(c.slug))
+      .map((c) => ({ category: c.slug }))
+  } catch (error) {
+    // If WordPress is unavailable during build, return empty array
+    // Pages will be generated on-demand when WordPress is available
+    console.warn('[WordPress] Unable to generate static params for categories:', error)
+    return []
+  }
 }
 
 type Props = { params: Promise<{ category: string }> }
