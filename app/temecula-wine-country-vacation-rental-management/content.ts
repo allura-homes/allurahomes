@@ -61,7 +61,7 @@ export const temeculaContent = {
     cityBan: "The City of Temecula prohibits short-term rentals inside city limits. Under Temecula Municipal Code § 17.34.010, a short-term rental means occupancy for less than thirty consecutive calendar days. Rentals of 31 days or more are not considered short-term rentals and may be allowed in residential zones.",
     countyRules: 'Temecula Valley Wine Country properties and other homes in unincorporated Riverside County fall under Riverside County Ordinance 927.3, which requires an annual Short-Term Rental Certificate from the Planning Department before advertising or operating a short-term rental. Initial certificate: $1,077; annual renewal: $775.',
     totRequirements: 'Riverside County charges 10% transient occupancy tax (TOT) on stays of 30 days or less in unincorporated areas. Operators must register with the Treasurer-Tax Collector and file quarterly returns.',
-    monthlyOption: 'Furnished stays of 31 days or more may be allowed inside city limits as they fall outside the municipal code's short-term rental definition. We evaluate every home individually. Tell us where your home is located and we will confirm what applies.',
+    monthlyOption: "Furnished stays of 31 days or more may be allowed inside city limits as they fall outside the municipal code's short-term rental definition. We evaluate every home individually. Tell us where your home is located and we will confirm what applies.",
     disclaimer: "This is general information, not legal advice. Contact the City of Temecula Planning Department or Riverside County to confirm your property's status and applicable rules.",
     sources: [
       { label: 'City of Temecula Short-Term Rentals', href: 'https://temeculaca.gov/1241/Short-term-Rentals' },

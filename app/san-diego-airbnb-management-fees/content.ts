@@ -89,10 +89,10 @@ export const feesContent = {
   netExample: {
     eyebrow: 'What you actually net',
     title: 'A worked example: short-term stays in San Diego',
-    disclaimer: 'Illustrative only. This is not a forecast or a guarantee. These figures come from our San Diego Airbnb income guide, which shows the full math. Your home's numbers will differ.',
+    disclaimer: "Illustrative only. This is not a forecast or a guarantee. These figures come from our San Diego Airbnb income guide, which shows the full math. Your home's numbers will differ.",
     intro: "Here's what a San Diego home running short-term stays all year might net, using published market averages and typical operating costs:",
     example: [
-      { label: 'Accommodation fare (gross)', value: '$90,981', note: '241 booked nights at $377.51 listed rate (66% occupancy at AirDNA's $319 average base, marked up 18.3% to offset Airbnb's 15.5% fee)' },
+      { label: 'Accommodation fare (gross)', value: '$90,981', note: "241 booked nights at $377.51 listed rate (66% occupancy at AirDNA's $319 average base, marked up 18.3% to offset Airbnb's 15.5% fee)" },
       { label: 'Allura management (20%)', value: '−$18,196', note: 'Charged on accommodation fare before channel fees' },
       { label: 'Channel fees (Airbnb 15.5%)', value: '−$14,102', note: 'Covered by the markup in the listed rate, paid by guests' },
       { label: 'Utilities (incl. trash)', value: '−$3,600', note: '$300/month example input' },
@@ -177,7 +177,7 @@ export const feesFAQs: FAQ[] = [
   {
     question: 'What will I actually net?',
     paragraphs: [
-      'Take the accommodation fare, then subtract management, channel fees, utilities, license, insurance and maintenance. Our worked example above shows a San Diego home netting $49,698 running short-term stays all year, or $51,818 with a blended calendar (nightly stays in peak season plus furnished 30+ night stays in slow months). Your home's number depends on its location, size, license and season.',
+      "Take the accommodation fare, then subtract management, channel fees, utilities, license, insurance and maintenance. Our worked example above shows a San Diego home netting $49,698 running short-term stays all year, or $51,818 with a blended calendar (nightly stays in peak season plus furnished 30+ night stays in slow months). Your home's number depends on its location, size, license and season.",
     ],
   },
   {
