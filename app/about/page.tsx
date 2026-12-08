@@ -28,6 +28,7 @@ const aboutSchema = {
       telephone: PRIMARY_PHONE_E164,
       email: 'support@allurahomes.com',
       description: `Boutique San Diego vacation rental (short-term) and monthly furnished (30+ night) rental management company, founded in 2013, managing ${HOME_COUNT_PHRASE}. Airbnb Superhost and Vrbo Premier Host. Not a home builder or renovation company.`,
+      disambiguatingDescription: 'San Diego, California vacation rental and furnished 30+ night rental management company founded in 2013. Not affiliated with Allura Homes home builders in Australia or any home builder, renovation or siding company.',
       areaServed: [
         { '@type': 'City', name: 'San Diego' },
         { '@type': 'City', name: 'Temecula' },
@@ -48,6 +49,7 @@ const aboutSchema = {
       ],
       sameAs: [
         AIRBNB_PROFILE_HREF,
+        'https://g.page/r/CT15tPnNO82nEAI',
         'https://x.com/AlluraHomes',
         'https://www.instagram.com/allurahomes',
         'https://www.facebook.com/allurahomes.us',
@@ -74,6 +76,9 @@ const aboutSchema = {
         '@type': 'City',
         name: 'San Diego',
       },
+      sameAs: [
+        'https://g.page/r/CT15tPnNO82nEAI',
+      ],
     },
     {
       '@type': 'Person',
