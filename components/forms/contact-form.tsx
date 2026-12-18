@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { BRAND } from '@/lib/constants'
+import { PRIMARY_PHONE_E164 } from '@/lib/site-config'
 import { cn } from '@/lib/utils'
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -21,8 +23,9 @@ const inputClasses =
 const labelClasses = 'mb-1.5 block text-sm font-medium text-foreground'
 const errorClasses = 'mt-1 text-xs text-destructive'
 
-export function ContactForm() {
+export function ContactForm({ defaultSubject = '' }: { defaultSubject?: string }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [submittedSubject, setSubmittedSubject] = useState<string | null>(null)
   const [formTimestamp] = useState(() => Date.now())
 
   const {
@@ -32,6 +35,13 @@ export function ContactForm() {
     reset,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      subject: defaultSubject,
+      message: '',
+    },
   })
 
   const onSubmit = async (data: FormData) => {
@@ -47,6 +57,7 @@ export function ContactForm() {
         }),
       })
       if (res.ok) {
+        setSubmittedSubject(data.subject)
         setStatus('success')
         reset()
       } else {
@@ -68,7 +79,16 @@ export function ContactForm() {
           Message Sent!
         </h3>
         <p className="mt-3 max-w-sm text-muted-foreground">
-          {"Thank you for reaching out. We'll get back to you within one business day."}
+          {submittedSubject === 'partnership' ? (
+            <>
+              Thank you. We have your request. You can also call{' '}
+              <a href={`tel:${PRIMARY_PHONE_E164}`} className="underline underline-offset-4">(858) 244-9400</a>
+              {' '}or email{' '}
+              <a href={`mailto:${BRAND.email}`} className="underline underline-offset-4">{BRAND.email}</a>.
+            </>
+          ) : (
+            "Thank you for reaching out. We'll get back to you within one business day."
+          )}
         </p>
       </div>
     )
@@ -136,7 +156,7 @@ export function ContactForm() {
           <select
             id="subject"
             className={cn(inputClasses, errors.subject && 'border-destructive')}
-            defaultValue=""
+            defaultValue={defaultSubject}
             {...register('subject')}
           >
             <option value="" disabled>Select a topic...</option>
@@ -157,7 +177,7 @@ export function ContactForm() {
         <textarea
           id="message"
           rows={5}
-          placeholder="Tell us how we can help..."
+          placeholder={defaultSubject === 'partnership' ? 'Dates, area, household size, pets and vehicles. Please do not include claim numbers or policyholder details.' : 'Tell us how we can help...'}
           className={cn(inputClasses, 'resize-none', errors.message && 'border-destructive')}
           {...register('message')}
         />

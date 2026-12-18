@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getPublishedPostsForSitemap } from '@/lib/wordpress/api'
 import { METRO_AREAS } from '@/lib/metro-areas'
-import { SWITCH_PAGE_PATH } from '@/lib/site-config'
+import { HOUSING_PARTNERS_PATH, SWITCH_PAGE_PATH } from '@/lib/site-config'
 import { RETIRED_POST_REDIRECTS } from '@/lib/retired-posts'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -53,6 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: contentRevision,
       changeFrequency: 'monthly',
       priority: 0.7,
+    },
+    {
+      url: `${baseUrl}${HOUSING_PARTNERS_PATH}`,
+      lastModified: new Date('2026-12-17'),
+      changeFrequency: 'monthly',
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/faq`,

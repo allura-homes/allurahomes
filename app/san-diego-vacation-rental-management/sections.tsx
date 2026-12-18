@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Hero } from '@/components/sections/hero'
 import { SectionHeading } from '@/components/section-heading'
 import { SiteButton } from '@/components/site-button'
@@ -10,7 +11,7 @@ function CTAButtons({ dark = false }: { dark?: boolean }) {
 }
 
 function Cards({ items }: { items: ContentItem[] }) {
-  return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map(item => <FeatureCard key={item.title} title={item.title}>{item.body}</FeatureCard>)}</div>
+  return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map(item => <FeatureCard key={item.title} title={item.title}>{item.body}{item.link && <> <Link href={item.link.href} className="font-medium text-navy-deep underline underline-offset-4">{item.link.text}</Link></>}</FeatureCard>)}</div>
 }
 
 export function BoutiqueHero() {

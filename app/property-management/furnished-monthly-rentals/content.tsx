@@ -6,7 +6,7 @@ import { Hero } from '@/components/sections/hero'
 import { SectionHeading } from '@/components/section-heading'
 import { AnimateOnScroll } from '@/components/animate-on-scroll'
 import { CTABand } from '@/components/sections/cta-band'
-import { FREE_INCOME_REPORT_HREF, BOOK_A_CALL_HREF, PRIMARY_PHONE_DISPLAY, PRIMARY_PHONE_E164, HOME_COUNT_PHRASE, HOME_COUNT_SHORT } from '@/lib/site-config'
+import { FREE_INCOME_REPORT_HREF, BOOK_A_CALL_HREF, HOUSING_PARTNERS_PATH, PRIMARY_PHONE_DISPLAY, PRIMARY_PHONE_E164, HOME_COUNT_PHRASE, HOME_COUNT_SHORT } from '@/lib/site-config'
 
 const faqItems = [
   {
@@ -184,7 +184,17 @@ export function FurnishedMonthlyContent() {
               <AnimateOnScroll key={i} delay={0.1 * (i + 2)}>
                 <div className="flex gap-3 rounded-xl border border-border bg-off-white p-4">
                   <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-gold" strokeWidth={2} />
-                  <p className="leading-relaxed text-muted-foreground">{item}</p>
+                  <p className="leading-relaxed text-muted-foreground">
+                    {item}
+                    {item === 'Guests placed by insurance after a home repair or loss' && (
+                      <>
+                        {' '}
+                        <Link href={`${HOUSING_PARTNERS_PATH}#ale`} className="underline underline-offset-4 hover:text-navy-deep">
+                          How insurance temporary housing (ALE) works
+                        </Link>
+                      </>
+                    )}
+                  </p>
                 </div>
               </AnimateOnScroll>
             ))}
