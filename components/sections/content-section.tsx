@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export function ContentSection({ children, dark = false, muted = false, id }: { children: ReactNode; dark?: boolean; muted?: boolean; id?: string }) {
-  return <section id={id} className={cn('py-20 lg:py-28', dark ? 'bg-navy-deep text-primary-foreground' : muted ? 'bg-offwhite text-foreground' : 'bg-background text-foreground')}><div className="mx-auto max-w-7xl px-6">{children}</div></section>
+export function ContentSection({ children, dark = false, muted = false, id, className }: { children: ReactNode; dark?: boolean; muted?: boolean; id?: string; className?: string }) {
+  return <section id={id} className={cn('py-20 lg:py-28', dark ? 'bg-navy-deep text-primary-foreground' : muted ? 'bg-offwhite text-foreground' : 'bg-background text-foreground', className)}><div className="mx-auto max-w-7xl px-6">{children}</div></section>
 }
 
 export function FeatureCard({ title, children, icon }: { title: string; children: ReactNode; icon?: ReactNode }) {

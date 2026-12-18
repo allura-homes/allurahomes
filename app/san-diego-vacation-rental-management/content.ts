@@ -1,6 +1,6 @@
-import { AIRBNB_PROFILE_HREF, MARKETS, PRIMARY_PHONE_E164, SHOW_FEES, SHOW_TRIAL, SWITCH_PAGE_HREF, FEES_PAGE_HREF, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
+import { AIRBNB_PROFILE_HREF, HOUSING_PARTNERS_PATH, MARKETS, PRIMARY_PHONE_E164, SHOW_FEES, SHOW_TRIAL, SWITCH_PAGE_HREF, FEES_PAGE_HREF, HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from '@/lib/site-config'
 
-export type ContentItem = { title: string; body: string }
+export type ContentItem = { title: string; body: string; link?: { text: string; href: string } }
 export type FAQ = { question: string; paragraphs: string[]; link?: { text: string; href: string } }
 
 export const boutiqueContent = {
@@ -94,7 +94,7 @@ export const boutiqueContent = {
     legal: 'In the City of San Diego, STRO and TOT apply to stays of less than one month. The city counts a month by calendar date, not as 30 nights, so a 30-night stay may still count as less than one month.',
     sourceLabel: 'City of San Diego TOT FAQ', disclaimer: 'Not legal advice.',
     items: [
-      { title: 'Insurance housing', body: 'Furnished stays of 30+ nights for households displaced from their home.' },
+      { title: 'Insurance housing', body: 'Furnished stays of 30+ nights for households displaced from their home.', link: { text: 'How insurance temporary housing (ALE) works', href: `${HOUSING_PARTNERS_PATH}#ale` } },
       { title: 'Corporate housing', body: 'Furnished stays of 30+ nights for corporate guests.' },
       { title: 'Travel nurses', body: 'Furnished stays of 30+ nights for travel nurses on assignment.' },
     ] satisfies ContentItem[],

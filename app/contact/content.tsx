@@ -40,7 +40,7 @@ const contactDetails = [
   },
 ]
 
-export function ContactContent() {
+export function ContactContent({ defaultSubject }: { defaultSubject?: string }) {
   return (
     <>
       {/* Hero */}
@@ -74,7 +74,7 @@ export function ContactContent() {
             {/* Form */}
             <div className="lg:col-span-3">
               <AnimateOnScroll>
-                <ContactForm />
+                <ContactForm defaultSubject={defaultSubject} />
               </AnimateOnScroll>
             </div>
 
