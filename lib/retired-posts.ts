@@ -12,6 +12,8 @@ export const RETIRED_POST_REDIRECTS: Record<string, string> = {
   '/hosting/successful-property-marketing-secrets': '/hosting/successful-property-marketing-sd',
   '/hosting/photography-services-airbnb-listing': '/hosting/airbnb-photography-in-napa-valley-guide-for-hosts',
   '/hosting/what-makes-the-best-short-term-rentals-successful-2': '/hosting/what-makes-the-best-short-term-rentals-successful',
+  '/hosting/sonoma-county-short-term-rental-regulations-the-2026-owners-compliance-checklist':
+    '/hosting/sonoma-county-str-permit-requirements-the-2026-owners-compliance-guide',
 }
 
 export function resolvePostHref(path: string): string {
