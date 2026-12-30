@@ -86,7 +86,8 @@ export function AvailabilityCalendar({
 
   const minNightsForCheckIn = (checkIn: string | null): number => {
     if (!checkIn) return minNights
-    return Math.max(availabilityMap.get(checkIn)?.minNights || minNights, minNights)
+    const calendarMinNights = availabilityMap.get(checkIn)?.minNights
+    return typeof calendarMinNights === 'number' ? calendarMinNights : minNights
   }
 
   // Check if a date is available

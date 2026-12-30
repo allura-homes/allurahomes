@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatGuestyCancellationPolicy, UNREADABLE_CANCELLATION_POLICY } from '../cancellation-policy'
-import { effectiveMinNights, formatMinStaySummary } from '../min-stay'
+import { isPublicGuestRating } from '../guest-reviews'
+import { calendarMinNightsForDate, formatMinStaySummary } from '../min-stay'
 
 describe('formatGuestyCancellationPolicy', () => {
   it('renders a semi-moderate policy with a full fee', () => {
@@ -14,30 +15,48 @@ describe('formatGuestyCancellationPolicy', () => {
   })
 })
 
+describe('public guest ratings', () => {
+  it('publishes a rating only at 4.5 or higher with at least 5 reviews', () => {
+    expect(isPublicGuestRating({ rating: 4.8, count: 20 })).toBe(true)
+    expect(isPublicGuestRating({ rating: 4.5, count: 5 })).toBe(true)
+    expect(isPublicGuestRating({ rating: 4.48, count: 25 })).toBe(false)
+    expect(isPublicGuestRating({ rating: 4.67, count: 3 })).toBe(false)
+    expect(isPublicGuestRating({ rating: 5, count: 1 })).toBe(false)
+  })
+})
+
 describe('min stay rules', () => {
-  it('never lets a long-stay home fall below the listing floor', () => {
-    expect(effectiveMinNights(31, 4)).toBe(31)
-    expect(formatMinStaySummary({ listingMinNights: 31, calendarMinNights: 4, calendarMaxNights: 31 })).toEqual({
-      value: '31 nights',
+  it('uses the calendar minimum for the selected check-in date', () => {
+    expect(calendarMinNightsForDate(4, 31)).toBe(4)
+    expect(calendarMinNightsForDate(undefined, 31)).toBe(31)
+  })
+
+  it('uses starts-at copy when the listing default is the 12-month low', () => {
+    expect(
+      formatMinStaySummary({ listingMinNights: 2, calendarMinNights: 2, calendarMaxNights: 4 })
+    ).toEqual({
+      value: '2 nights',
+      note: 'Minimum stay starts at 2 nights. Some dates need a longer stay.',
     })
   })
 
-  it('uses starts-at copy only when the listing default is the 12-month low', () => {
+  it('uses usually copy when the calendar goes below the listing default', () => {
     expect(
-      formatMinStaySummary({ listingMinNights: 2, calendarMinNights: 2, calendarMaxNights: 4 }).note
-    ).toBe('Minimum stay starts at 2 nights. Some dates need a longer stay.')
+      formatMinStaySummary({ listingMinNights: 31, calendarMinNights: 4, calendarMaxNights: 31 })
+    ).toEqual({
+      value: '31 nights',
+      note: 'Usually 31 nights. Some dates allow shorter stays.',
+    })
   })
 
-  it('keeps usually copy when the calendar goes below the listing default', () => {
+  it('shows the selected date minimum after dates are picked', () => {
     expect(
-      formatMinStaySummary({ listingMinNights: 3, calendarMinNights: 2, calendarMaxNights: 5 }).note
-    ).toBe('Usually 3 nights.')
-  })
-
-  it('treats a 12-month calendar floor of 28 or more as a long stay', () => {
-    expect(
-      formatMinStaySummary({ listingMinNights: 6, calendarMinNights: 30, calendarMaxNights: 30 })
-    ).toEqual({ value: '30 nights' })
-    expect(effectiveMinNights(6, 30)).toBe(30)
+      formatMinStaySummary({
+        listingMinNights: 31,
+        calendarMinNights: 4,
+        calendarMaxNights: 31,
+        selectedMinNights: 4,
+      })
+    ).toEqual({ value: '4 nights' })
   })
 })

@@ -10,7 +10,7 @@ import type { Quote } from '@/lib/guesty/booking-engine'
 import { trackBeginCheckout } from '@/lib/analytics/gtm'
 import { useRouter } from 'next/navigation'
 import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
-import { effectiveMinNights, formatMinStaySummary, stayFloorNights } from '@/lib/stays/min-stay'
+import { calendarMinNightsForDate, formatMinStaySummary } from '@/lib/stays/min-stay'
 import { PRIMARY_PHONE_E164 } from '@/lib/site-config'
 
 interface BookingWidgetProps {
@@ -59,11 +59,8 @@ export function BookingWidget({ property }: BookingWidgetProps) {
   const selectedMinNights = useMemo(() => {
     if (!checkIn) return property.minNights
     const day = availabilityDays.find((item) => item.date === checkIn)
-    return effectiveMinNights(
-      stayFloorNights(property.minNights, property.calendarMinNights),
-      day?.minNights
-    )
-  }, [availabilityDays, checkIn, property.calendarMinNights, property.minNights])
+    return calendarMinNightsForDate(day?.minNights, property.minNights)
+  }, [availabilityDays, checkIn, property.minNights])
 
   const minStaySummary = useMemo(
     () =>
@@ -189,17 +186,13 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         <span className="text-muted-foreground">/ night</span>
       </div>
 
-      {homeReviews ? (
+      {homeReviews && (
         <p className="mb-4 flex items-center gap-2 text-sm text-foreground">
           <Star className="size-4 fill-accent text-accent" />
           <span className="font-semibold">{homeReviews.rating.toFixed(2)}</span>
           <span className="text-muted-foreground">
             from {homeReviews.count} review{homeReviews.count === 1 ? '' : 's'}
           </span>
-        </p>
-      ) : (
-        <p className="mb-4 text-sm text-muted-foreground">
-          No guest rating for this home yet.
         </p>
       )}
 
@@ -285,7 +278,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
             onSelectCheckIn={setCheckIn}
             onSelectCheckOut={setCheckOut}
             onAvailabilityLoaded={setAvailabilityDays}
-            minNights={stayFloorNights(property.minNights, property.calendarMinNights)}
+            minNights={property.minNights}
           />
         </div>
       )}

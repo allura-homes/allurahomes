@@ -1,5 +1,5 @@
 import { getGuestyAccessToken } from './api'
-import type { GuestReviewSummary } from '@/lib/stays/guest-reviews'
+import { isPublicGuestRating, type GuestReviewSummary } from '@/lib/stays/guest-reviews'
 
 const GUESTY_API_URL = 'https://open-api.guesty.com/v1'
 const PAGE_SIZE = 100
@@ -90,11 +90,12 @@ export async function getListingReviewSummary(
   if (!scores.length) return undefined
 
   const average = scores.reduce((sum, score) => sum + score, 0) / scores.length
-  return {
+  const summary = {
     rating: Math.round(average * 100) / 100,
     count: scores.length,
     bestRating: 5,
     sourceLabel: 'Guesty guest reviews',
     sourceUrl: 'https://open-api.guesty.com/v1/reviews',
   }
+  return isPublicGuestRating(summary) ? summary : undefined
 }

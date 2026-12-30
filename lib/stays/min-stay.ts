@@ -1,27 +1,8 @@
-export const LONG_STAY_MIN_NIGHTS = 28
-
-export function isLongStayListing(
-  listingMinNights: number,
-  calendarMinNights?: number | null
-): boolean {
-  return (
-    listingMinNights >= LONG_STAY_MIN_NIGHTS ||
-    (calendarMinNights ?? 0) >= LONG_STAY_MIN_NIGHTS
-  )
-}
-
-export function stayFloorNights(
-  listingMinNights: number,
-  calendarMinNights?: number | null
+export function calendarMinNightsForDate(
+  calendarMinNights: number | null | undefined,
+  listingMinNights: number
 ): number {
-  return Math.max(listingMinNights, calendarMinNights || 0)
-}
-
-export function effectiveMinNights(
-  listingMinNights: number,
-  calendarMinNights?: number | null
-): number {
-  return Math.max(listingMinNights, calendarMinNights || listingMinNights)
+  return typeof calendarMinNights === 'number' ? calendarMinNights : listingMinNights
 }
 
 export function formatMinStaySummary(options: {
@@ -31,34 +12,34 @@ export function formatMinStaySummary(options: {
   selectedMinNights?: number | null
 }): { value: string; note?: string } {
   const { listingMinNights, calendarMinNights, calendarMaxNights, selectedMinNights } = options
-  const floor = stayFloorNights(listingMinNights, calendarMinNights)
 
   if (selectedMinNights) {
-    const nights = Math.max(floor, selectedMinNights)
-    return { value: `${nights} night${nights === 1 ? '' : 's'}` }
+    return { value: `${selectedMinNights} night${selectedMinNights === 1 ? '' : 's'}` }
   }
 
-  if (isLongStayListing(listingMinNights, calendarMinNights)) {
-    return { value: `${floor} nights` }
-  }
-
+  const listingDefault = listingMinNights
   const lowest = calendarMinNights ?? listingMinNights
   const highest = calendarMaxNights ?? listingMinNights
-  const displayed = Math.max(listingMinNights, lowest)
 
-  if (lowest === listingMinNights && highest > lowest) {
+  if (lowest < listingDefault) {
     return {
-      value: `${displayed} night${displayed === 1 ? '' : 's'}`,
-      note: `Minimum stay starts at ${displayed} night${displayed === 1 ? '' : 's'}. Some dates need a longer stay.`,
+      value: `${listingDefault} night${listingDefault === 1 ? '' : 's'}`,
+      note: `Usually ${listingDefault} night${listingDefault === 1 ? '' : 's'}. Some dates allow shorter stays.`,
     }
   }
 
-  if (highest > lowest || lowest !== listingMinNights) {
+  if (lowest === listingDefault) {
     return {
-      value: `${displayed} night${displayed === 1 ? '' : 's'}`,
-      note: `Usually ${displayed} night${displayed === 1 ? '' : 's'}.`,
+      value: `${listingDefault} night${listingDefault === 1 ? '' : 's'}`,
+      note: `Minimum stay starts at ${listingDefault} night${listingDefault === 1 ? '' : 's'}. Some dates need a longer stay.`,
     }
   }
 
-  return { value: `${displayed} night${displayed === 1 ? '' : 's'}` }
+  return {
+    value: `${lowest} night${lowest === 1 ? '' : 's'}`,
+    note:
+      highest > lowest
+        ? `Minimum stay starts at ${lowest} night${lowest === 1 ? '' : 's'}. Some dates need a longer stay.`
+        : undefined,
+  }
 }
