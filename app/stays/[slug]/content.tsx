@@ -66,6 +66,14 @@ export function PropertyDetailContent({ property }: PropertyDetailContentProps) 
                   {property.title}
                 </h1>
 
+                {property.reviews && (
+                  <p className="mb-4 text-sm text-foreground">
+                    <span className="font-semibold">{property.reviews.rating.toFixed(2)}</span>
+                    {' '}
+                    from {property.reviews.count} review{property.reviews.count === 1 ? '' : 's'}
+                  </p>
+                )}
+
                 {/* Quick Stats */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
                   <div className="flex items-center gap-2">
@@ -199,14 +207,14 @@ export function PropertyDetailContent({ property }: PropertyDetailContentProps) 
             )}
 
             {/* Cancellation Policy */}
-            {property.cancellationPolicy && (
-              <AnimateOnScroll delay={0.3}>
-                <div>
-                  <h2 className="mb-4 text-2xl font-semibold">Cancellation Policy</h2>
-                  <p className="text-muted-foreground">{property.cancellationPolicy}</p>
-                </div>
-              </AnimateOnScroll>
-            )}
+            <AnimateOnScroll delay={0.3}>
+              <div>
+                <h2 className="mb-4 text-2xl font-semibold">Cancellation Policy</h2>
+                <p className="text-muted-foreground">
+                  {property.cancellationPolicy}
+                </p>
+              </div>
+            </AnimateOnScroll>
           </div>
 
           {/* Right Column - Booking Widget */}

@@ -47,6 +47,7 @@ export interface QuoteRequest {
   checkOut: string // YYYY-MM-DD
   guests: number
   ratePlanId?: string
+  ignoreStayRules?: boolean
 }
 
 export interface QuoteLineItem {

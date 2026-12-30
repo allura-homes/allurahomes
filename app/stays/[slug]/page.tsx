@@ -5,6 +5,7 @@ import { PropertyDetailContent } from './content'
 
 // Allow on-demand generation for paths not returned by generateStaticParams
 export const dynamicParams = true
+export const revalidate = 86400
 
 interface PropertyPageProps {
   params: Promise<{ slug: string }>
@@ -56,5 +57,34 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     notFound()
   }
 
-  return <PropertyDetailContent property={property} />
+  const reviewSchema = property.reviews
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VacationRental',
+        name: property.title,
+        description: property.description.summary,
+        url: `https://www.allurahomes.com/stays/${property.slug}`,
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: property.reviews.rating,
+          reviewCount: property.reviews.count,
+          bestRating: property.reviews.bestRating,
+          worstRating: 1,
+        },
+      }
+    : null
+
+  return (
+    <>
+      {reviewSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(reviewSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      <PropertyDetailContent property={property} />
+    </>
+  )
 }

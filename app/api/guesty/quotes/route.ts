@@ -1,31 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
-import {
-  getQuote,
-  getMockQuote,
-  MOCK_MODE,
-  type QuoteRequest,
-} from '@/lib/guesty/booking-engine'
+import { getOpenApiQuote } from '@/lib/guesty/open-api-quotes'
+import { getListingAvailability } from '@/lib/guesty/api'
+import type { QuoteRequest } from '@/lib/guesty/booking-engine'
 
 /**
  * POST /api/guesty/quotes
- * Get a real-time price quote from Guesty Booking Engine API
- * 
- * Request body:
- * {
- *   listingId: string
- *   checkIn: string (YYYY-MM-DD)
- *   checkOut: string (YYYY-MM-DD)
- *   guests: number
- *   ratePlanId?: string
- * }
- * 
- * Response: Quote object with exact pricing breakdown
+ * Get a real-time price quote from the Guesty Open API.
+ * This is the same Guesty pricing used by reservations.allurahomes.com.
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
 
-    // Validate required fields
     const { listingId, checkIn, checkOut, guests } = body
     if (!listingId || !checkIn || !checkOut || !guests) {
       return NextResponse.json(
@@ -37,7 +23,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate date format
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/
     if (!dateRegex.test(checkIn) || !dateRegex.test(checkOut)) {
       return NextResponse.json(
@@ -46,12 +31,37 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate date range
     const checkInDate = new Date(checkIn)
     const checkOutDate = new Date(checkOut)
     if (checkOutDate <= checkInDate) {
       return NextResponse.json(
         { error: 'Check-out date must be after check-in date' },
+        { status: 400 }
+      )
+    }
+
+    if (!process.env.GUESTY_CLIENT_ID || !process.env.GUESTY_CLIENT_SECRET) {
+      return NextResponse.json(
+        {
+          error: 'Live pricing is unavailable',
+          message:
+            'Guesty credentials are not configured, so an all-in total cannot be calculated.',
+        },
+        { status: 503 }
+      )
+    }
+
+    const nights = Math.round(
+      (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
+    )
+    const checkInDays = await getListingAvailability(listingId, checkIn, checkOut)
+    const calendarMinNights = checkInDays.find((day) => day.date === checkIn)?.minNights
+    if (typeof calendarMinNights === 'number' && nights < calendarMinNights) {
+      return NextResponse.json(
+        {
+          error: 'These dates do not meet the minimum stay for this home.',
+          message: `This home requires at least ${calendarMinNights} nights.`,
+        },
         { status: 400 }
       )
     }
@@ -64,21 +74,20 @@ export async function POST(request: NextRequest) {
       ratePlanId: body.ratePlanId,
     }
 
-    // Use mock or real API based on environment
-    const quote = MOCK_MODE
-      ? await getMockQuote(quoteRequest)
-      : await getQuote(quoteRequest)
-
+    const quote = await getOpenApiQuote(quoteRequest)
     return NextResponse.json({ quote })
   } catch (error) {
     console.error('[Quote API] Error:', error)
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    const isMinStay = /minNights|maxNights|terms not applicable/i.test(message)
     return NextResponse.json(
       {
-        error: 'Failed to get quote',
-        message: error instanceof Error ? error.message : 'Unknown error',
-        mockMode: MOCK_MODE,
+        error: isMinStay
+          ? 'These dates do not meet the minimum stay for this home.'
+          : 'Failed to get quote',
+        message,
       },
-      { status: 500 }
+      { status: isMinStay ? 400 : 500 }
     )
   }
 }

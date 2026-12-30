@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Calendar, Users, Loader2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
+import { Calendar, Users, Loader2, ChevronDown, ChevronUp, AlertCircle, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AvailabilityCalendar } from './availability-calendar'
 import { CheckoutModal } from './checkout-modal'
@@ -9,6 +9,9 @@ import type { Property } from '@/lib/guesty/types'
 import type { Quote } from '@/lib/guesty/booking-engine'
 import { trackBeginCheckout } from '@/lib/analytics/gtm'
 import { useRouter } from 'next/navigation'
+import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
+import { calendarMinNightsForDate, formatMinStaySummary } from '@/lib/stays/min-stay'
+import { PRIMARY_PHONE_E164 } from '@/lib/site-config'
 
 interface BookingWidgetProps {
   property: Property
@@ -18,6 +21,25 @@ interface AvailabilityDay {
   date: string
   status: string
   price?: number
+  minNights?: number
+}
+
+function formatMoney(amount: number): string {
+  return amount.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  })
+}
+
+function taxAppliesToLabel(appliedOnFees?: string[]): string {
+  if (!appliedOnFees?.length) return 'the stay'
+  const labels = appliedOnFees.map((fee) => {
+    if (fee === 'AF') return 'nightly rate'
+    if (fee === 'CF') return 'cleaning fee'
+    return fee
+  })
+  if (labels.length === 1) return labels[0]
+  return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`
 }
 
 export function BookingWidget({ property }: BookingWidgetProps) {
@@ -27,16 +49,35 @@ export function BookingWidget({ property }: BookingWidgetProps) {
   const [guests, setGuests] = useState(2)
   const [showCalendar, setShowCalendar] = useState(true)
   const [availabilityDays, setAvailabilityDays] = useState<AvailabilityDay[]>([])
-  
-  // Quote state
+
   const [quote, setQuote] = useState<Quote | null>(null)
   const [loadingQuote, setLoadingQuote] = useState(false)
   const [quoteError, setQuoteError] = useState<string | null>(null)
-  
-  // Checkout state
+
   const [showCheckout, setShowCheckout] = useState(false)
 
-  // Fetch real quote when dates change
+  const selectedMinNights = useMemo(() => {
+    if (!checkIn) return property.minNights
+    const day = availabilityDays.find((item) => item.date === checkIn)
+    return calendarMinNightsForDate(day?.minNights, property.minNights)
+  }, [availabilityDays, checkIn, property.minNights])
+
+  const minStaySummary = useMemo(
+    () =>
+      formatMinStaySummary({
+        listingMinNights: property.minNights,
+        calendarMinNights: property.calendarMinNights,
+        calendarMaxNights: property.calendarMaxNights,
+        selectedMinNights: checkIn ? selectedMinNights : null,
+      }),
+    [checkIn, property.calendarMaxNights, property.calendarMinNights, property.minNights, selectedMinNights]
+  )
+
+  const cancellationText =
+    quote?.cancellationPolicy?.description ||
+    property.cancellationPolicy ||
+    UNREADABLE_CANCELLATION_POLICY
+
   useEffect(() => {
     if (!checkIn || !checkOut) {
       setQuote(null)
@@ -63,7 +104,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         const data = await res.json()
 
         if (!res.ok) {
-          throw new Error(data.error || 'Failed to get quote')
+          throw new Error(data.error || data.message || 'Failed to get quote')
         }
 
         setQuote(data.quote)
@@ -87,8 +128,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
 
   const handleBookNow = () => {
     if (!canBook) return
-    
-    // Track GA4 begin_checkout event
+
     trackBeginCheckout(
       property.id,
       property.title,
@@ -98,7 +138,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       quote.nights,
       quote.currency
     )
-    
+
     setShowCheckout(true)
   }
 
@@ -108,8 +148,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
     guestEmail: string
   ) => {
     setShowCheckout(false)
-    
-    // Navigate to confirmation page with data
+
     const params = new URLSearchParams({
       reservationId,
       confirmationCode,
@@ -125,21 +164,21 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       currency: quote!.currency,
       guestEmail,
     })
-    
+
     router.push(`/stays/${property.slug}/confirmation?${params}`)
   }
 
-  // Format date for display
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return 'Select date'
     const date = new Date(dateStr + 'T12:00:00')
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
+  const homeReviews = property.reviews
+
   return (
     <div className="sticky top-24 rounded-2xl border border-border bg-card p-6 shadow-xl">
-      {/* Price */}
-      <div className="mb-6 flex items-baseline gap-2">
+      <div className="mb-4 flex items-baseline gap-2">
         <span className="text-muted-foreground">from</span>
         <span className="text-3xl font-bold text-foreground">
           ${property.pricing.basePrice}
@@ -147,9 +186,43 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         <span className="text-muted-foreground">/ night</span>
       </div>
 
-      {/* Date Selection Summary */}
+      {homeReviews && (
+        <p className="mb-4 flex items-center gap-2 text-sm text-foreground">
+          <Star className="size-4 fill-accent text-accent" />
+          <span className="font-semibold">{homeReviews.rating.toFixed(2)}</span>
+          <span className="text-muted-foreground">
+            from {homeReviews.count} review{homeReviews.count === 1 ? '' : 's'}
+          </span>
+        </p>
+      )}
+
+      {!quote && (
+        <div className="mb-6 space-y-2 text-sm">
+          {typeof property.pricing.cleaningFee === 'number' && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Cleaning fee</span>
+              <span>{formatMoney(property.pricing.cleaningFee)}</span>
+            </div>
+          )}
+          {property.tax && (
+            <div className="flex justify-between gap-4">
+              <span className="text-muted-foreground">{property.tax.name}</span>
+              <span className="text-right">
+                {property.tax.percentage}% on {taxAppliesToLabel(property.tax.appliedOnFees)}
+                {property.tax.maxNights
+                  ? `. Not charged on stays over ${property.tax.maxNights} nights`
+                  : ''}
+              </span>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Select dates to see your all-in total: nightly rate, cleaning fee, and tax.
+          </p>
+        </div>
+      )}
+
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div 
+        <div
           className="cursor-pointer rounded-lg border border-border p-3 hover:border-accent transition-colors"
           onClick={() => setShowCalendar(true)}
         >
@@ -163,7 +236,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
             </span>
           </div>
         </div>
-        <div 
+        <div
           className="cursor-pointer rounded-lg border border-border p-3 hover:border-accent transition-colors"
           onClick={() => setShowCalendar(true)}
         >
@@ -179,7 +252,6 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         </div>
       </div>
 
-      {/* Calendar Toggle */}
       <button
         onClick={() => setShowCalendar(!showCalendar)}
         className="w-full flex items-center justify-center gap-2 text-sm text-accent mb-4 hover:underline"
@@ -197,7 +269,6 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         )}
       </button>
 
-      {/* Availability Calendar */}
       {showCalendar && (
         <div className="mb-6 p-4 bg-muted/30 rounded-xl">
           <AvailabilityCalendar
@@ -212,7 +283,6 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         </div>
       )}
 
-      {/* Guests */}
       <div className="mb-6 space-y-1.5">
         <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           Guests
@@ -233,7 +303,6 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         </div>
       </div>
 
-      {/* Price Breakdown - Real Quote from Guesty */}
       {loadingQuote && checkIn && checkOut && (
         <div className="mb-6 py-8 flex flex-col items-center justify-center gap-3">
           <Loader2 className="size-6 text-accent animate-spin" />
@@ -257,31 +326,39 @@ export function BookingWidget({ property }: BookingWidgetProps) {
             <div key={index} className="flex justify-between">
               <span className="text-muted-foreground">{item.name}</span>
               <span className="text-foreground">
-                ${item.amount.toFixed(2)}
+                {formatMoney(item.amount)}
               </span>
             </div>
           ))}
-          <div className="flex justify-between pt-2 border-t border-border">
-            <span className="text-muted-foreground">Subtotal</span>
-            <span className="text-foreground">${quote.subtotal.toFixed(2)}</span>
-          </div>
-          {quote.taxes > 0 && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Taxes</span>
-              <span className="text-foreground">${quote.taxes.toFixed(2)}</span>
-            </div>
-          )}
           <div className="flex justify-between pt-2 border-t border-border font-semibold text-base">
-            <span>Total</span>
-            <span>${quote.total.toFixed(2)} {quote.currency}</span>
+            <span>All-in total</span>
+            <span>{formatMoney(quote.total)}</span>
           </div>
-          <p className="text-xs text-muted-foreground pt-2">
-            ✓ Exact pricing from Guesty • No hidden fees
-          </p>
         </div>
       )}
 
-      {/* Book Button */}
+      <div className="mb-4 space-y-2 text-sm text-muted-foreground">
+        <p className="flex justify-between gap-4">
+          <span>Minimum stay</span>
+          <span className="font-medium text-foreground text-right">
+            {minStaySummary.value}
+          </span>
+        </p>
+        {minStaySummary.note && (
+          <p className="text-xs">{minStaySummary.note}</p>
+        )}
+        <p>{cancellationText}</p>
+        <p>
+          Questions? Call{' '}
+          <a
+            href={`tel:${PRIMARY_PHONE_E164}`}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            (858) 244-9400
+          </a>
+        </p>
+      </div>
+
       <Button
         onClick={handleBookNow}
         disabled={!canBook}
@@ -299,29 +376,12 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         )}
       </Button>
 
-      {/* Info */}
-      <div className="mt-4 space-y-2 text-sm text-muted-foreground">
-        {property.minNights > 1 && (
-          <p className="flex justify-between">
-            <span>Minimum stay</span>
-            <span className="font-medium text-foreground">
-              {property.minNights} nights
-            </span>
-          </p>
-        )}
-      </div>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        {quote
+          ? `All-in total for these dates: ${formatMoney(quote.total)}`
+          : 'Select dates to see your all-in total here.'}
+      </p>
 
-      {/* Reassurance */}
-      <div className="mt-6 pt-6 border-t border-border">
-        <p className="text-center text-xs text-muted-foreground">
-          {quote?.cancellationPolicy?.type 
-            ? `${quote.cancellationPolicy.type.charAt(0).toUpperCase() + quote.cancellationPolicy.type.slice(1)} cancellation`
-            : 'Flexible cancellation available'
-          }
-        </p>
-      </div>
-
-      {/* Checkout Modal */}
       {showCheckout && quote && (
         <CheckoutModal
           property={property}

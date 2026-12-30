@@ -8,6 +8,18 @@ interface AvailabilityDay {
   date: string
   status: 'available' | 'booked' | 'blocked'
   price?: number
+  minNights?: number
+}
+
+function toDateStr(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function parseDate(dateStr: string): Date {
+  return new Date(`${dateStr}T12:00:00`)
 }
 
 interface AvailabilityCalendarProps {
@@ -41,10 +53,10 @@ export function AvailabilityCalendar({
       try {
         const fromDate = new Date()
         const toDate = new Date()
-        toDate.setMonth(toDate.getMonth() + 6)
+        toDate.setFullYear(toDate.getFullYear() + 1)
 
         const res = await fetch(
-          `/api/guesty/availability/${propertyId}?from=${fromDate.toISOString().split('T')[0]}&to=${toDate.toISOString().split('T')[0]}`
+          `/api/guesty/availability/${propertyId}?from=${toDateStr(fromDate)}&to=${toDateStr(toDate)}`
         )
 
         if (res.ok) {
@@ -65,19 +77,25 @@ export function AvailabilityCalendar({
 
   // Build a map of date -> status for quick lookup
   const availabilityMap = useMemo(() => {
-    const map = new Map<string, 'available' | 'booked' | 'blocked'>()
+    const map = new Map<string, AvailabilityDay>()
     availability.forEach((day) => {
-      map.set(day.date, day.status)
+      map.set(day.date, day)
     })
     return map
   }, [availability])
 
+  const minNightsForCheckIn = (checkIn: string | null): number => {
+    if (!checkIn) return minNights
+    const calendarMinNights = availabilityMap.get(checkIn)?.minNights
+    return typeof calendarMinNights === 'number' ? calendarMinNights : minNights
+  }
+
   // Check if a date is available
   const isDateAvailable = (date: Date): boolean => {
-    const dateStr = date.toISOString().split('T')[0]
-    const status = availabilityMap.get(dateStr)
+    const dateStr = toDateStr(date)
+    const day = availabilityMap.get(dateStr)
     // If we don't have availability data, assume available (Guesty will validate)
-    return status === 'available' || status === undefined
+    return day?.status === 'available' || day === undefined
   }
 
   // Check if a date is in the past
@@ -91,7 +109,7 @@ export function AvailabilityCalendar({
   const isValidCheckoutDate = (date: Date): boolean => {
     if (!selectedCheckIn) return false
     
-    const checkInDate = new Date(selectedCheckIn)
+    const checkInDate = parseDate(selectedCheckIn)
     const current = new Date(checkInDate)
     current.setDate(current.getDate() + 1)
 
@@ -102,14 +120,13 @@ export function AvailabilityCalendar({
       current.setDate(current.getDate() + 1)
     }
 
-    // Check minimum nights
-    const nights = Math.ceil((date.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24))
-    return nights >= minNights
+    const nights = Math.round((date.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24))
+    return nights >= minNightsForCheckIn(selectedCheckIn)
   }
 
   // Handle date click
   const handleDateClick = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0]
+    const dateStr = toDateStr(date)
 
     if (!selectingCheckOut || !selectedCheckIn) {
       // Selecting check-in
@@ -118,7 +135,7 @@ export function AvailabilityCalendar({
       setSelectingCheckOut(true)
     } else {
       // Selecting check-out
-      if (date <= new Date(selectedCheckIn)) {
+      if (date <= parseDate(selectedCheckIn)) {
         // Clicked before check-in, reset to new check-in
         onSelectCheckIn(dateStr)
         onSelectCheckOut('')
@@ -141,8 +158,7 @@ export function AvailabilityCalendar({
 
   // Navigate months
   const prevMonth = () => {
-    const newMonth = new Date(currentMonth)
-    newMonth.setMonth(newMonth.getMonth() - 1)
+    const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
     const today = new Date()
     if (newMonth.getFullYear() > today.getFullYear() ||
         (newMonth.getFullYear() === today.getFullYear() && newMonth.getMonth() >= today.getMonth())) {
@@ -151,10 +167,9 @@ export function AvailabilityCalendar({
   }
 
   const nextMonth = () => {
-    const newMonth = new Date(currentMonth)
-    newMonth.setMonth(newMonth.getMonth() + 1)
+    const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
     const maxDate = new Date()
-    maxDate.setMonth(maxDate.getMonth() + 6)
+    maxDate.setFullYear(maxDate.getFullYear() + 1)
     if (newMonth <= maxDate) {
       setCurrentMonth(newMonth)
     }
@@ -176,7 +191,7 @@ export function AvailabilityCalendar({
     // Days of the month
     for (let day = 1; day <= daysInMonth; day++) {
       const date = new Date(year, month, day)
-      const dateStr = date.toISOString().split('T')[0]
+      const dateStr = toDateStr(date)
       const isPast = isDatePast(date)
       const isAvailable = isDateAvailable(date)
       const isBooked = !isAvailable && !isPast
@@ -185,14 +200,14 @@ export function AvailabilityCalendar({
       const isInRange =
         selectedCheckIn &&
         selectedCheckOut &&
-        date > new Date(selectedCheckIn) &&
-        date < new Date(selectedCheckOut)
+        date > parseDate(selectedCheckIn) &&
+        date < parseDate(selectedCheckOut)
 
       const isDisabled =
         isPast ||
         isBooked ||
         (selectingCheckOut && !!selectedCheckIn && (
-          date <= new Date(selectedCheckIn) ||
+          date <= parseDate(selectedCheckIn) ||
           !isValidCheckoutDate(date)
         ))
 
@@ -210,7 +225,7 @@ export function AvailabilityCalendar({
             isCheckIn && 'bg-accent text-accent-foreground rounded-r-none',
             isCheckOut && 'bg-accent text-accent-foreground rounded-l-none',
             isInRange && 'bg-accent/20 rounded-none',
-            selectingCheckOut && selectedCheckIn && date > new Date(selectedCheckIn) && isAvailable && !isValidCheckoutDate(date) && 'text-muted-foreground/40 cursor-not-allowed'
+            selectingCheckOut && selectedCheckIn && date > parseDate(selectedCheckIn) && isAvailable && !isValidCheckoutDate(date) && 'text-muted-foreground/40 cursor-not-allowed'
           )}
         >
           {day}
