@@ -6,6 +6,9 @@ import type {
   Property,
   PropertyFilters,
 } from './types'
+import { applyListingCorrections } from '@/lib/stays/listing-corrections'
+import { getHomeReviews } from '@/lib/stays/guest-reviews'
+import { DIRECT_BOOKING_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
 
 // ─── OAuth2 Token Management with Persistent Neon Cache ───────
 
@@ -15,6 +18,10 @@ const TOKEN_CACHE_KEY = 'guesty_access_token'
 
 // In-memory cache for current request lifecycle
 let memoryCache: { accessToken: string; expiresAt: number } | null = null
+
+export async function getGuestyAccessToken(): Promise<string> {
+  return getAccessToken()
+}
 
 async function getAccessToken(): Promise<string> {
   // 1. Check in-memory cache first (same request/warm function)
@@ -179,7 +186,7 @@ function normalizeListing(listing: GuestyListing): Property {
     }
   }
 
-  return {
+  const property: Property = {
     id: listing._id,
     slug: slugify(listing.nickname || listing.title),
     title: listing.title,
@@ -217,7 +224,8 @@ function normalizeListing(listing: GuestyListing): Property {
     },
     minNights: listing.terms?.minNights || 1,
     maxNights: listing.terms?.maxNights,
-    cancellationPolicy: listing.terms?.cancellation,
+    cancellationPolicy: DIRECT_BOOKING_CANCELLATION_POLICY,
+    reviews: getHomeReviews(slugify(listing.nickname || listing.title)),
     videoTourUrl,
     walkthroughUrl,
     droneUrl,
@@ -238,6 +246,8 @@ function normalizeListing(listing: GuestyListing): Property {
       })),
     })) || [],
   }
+
+  return applyListingCorrections(property)
 }
 
 // ─── Public API Functions ────────────────────────────────────
@@ -303,7 +313,11 @@ export async function getListingById(id: string): Promise<Property | null> {
 export async function getListingBySlug(slug: string): Promise<Property | null> {
   // Fetch all listings and find by slug (Guesty doesn't support slug lookup)
   const { properties } = await getListings()
-  return properties.find((p) => p.slug === slug) || null
+  const property = properties.find((p) => p.slug === slug) || null
+  if (!property) return null
+
+  const tax = await getListingTaxConfig(property.id)
+  return tax ? { ...property, tax } : property
 }
 
 export async function getListingAvailability(
@@ -340,54 +354,65 @@ interface GuestyTaxConfig {
   taxes?: Array<{
     type: string
     amount: number
-    units: 'percentage' | 'fixed'
-    conditionalOverrides?: Array<{
-      conditions: {
-        minNights?: number
-        maxNights?: number
-      }
-      values: {
-        amount?: number
-        isDisabled?: boolean
-      }
-    }>
+    name?: string
+    units: string
+    appliedOnFees?: string[]
+    conditionalOverrides?:
+      | Array<{
+          conditions: {
+            minNights?: number
+            maxNights?: number
+          }
+          values: {
+            amount?: number
+            isDisabled?: boolean
+          }
+        }>
+      | {
+          viewType?: string
+          maxNightCountToApplyOn?: number
+        }
   }>
 }
 
 export async function getListingTaxConfig(
   listingId: string
-): Promise<{ percentage: number; minNights?: number; maxNights?: number } | null> {
+): Promise<Property['tax'] | null> {
   try {
-    const data = await guestyFetch<GuestyTaxConfig>(
+    const data = await guestyFetch<GuestyTaxConfig | GuestyTaxConfig['taxes']>(
       `/taxes/unit-type/${listingId}/actual`
     )
-    
-    if (!data?.taxes?.length) return null
-    
-    // Find the percentage-based tax (transient occupancy tax)
-    const percentageTax = data.taxes.find(t => t.units === 'percentage')
+
+    const taxes = Array.isArray(data) ? data : data?.taxes
+    if (!taxes?.length) return null
+
+    const percentageTax = taxes.find(
+      (tax) => tax.units?.toLowerCase() === 'percentage'
+    )
     if (!percentageTax) return null
-    
-    // Check for conditional overrides (e.g., no tax over 30 nights)
+
     let maxNightsExempt: number | undefined
-    if (percentageTax.conditionalOverrides) {
-      for (const override of percentageTax.conditionalOverrides) {
+    const overrides = percentageTax.conditionalOverrides
+    if (Array.isArray(overrides)) {
+      for (const override of overrides) {
         if (override.values.isDisabled && override.conditions.minNights) {
-          // If tax is disabled starting at N nights, exempt stays >= N nights
           maxNightsExempt = override.conditions.minNights - 1
           break
         }
       }
+    } else if (overrides?.maxNightCountToApplyOn) {
+      maxNightsExempt = overrides.maxNightCountToApplyOn
     }
-    
+
     return {
+      name: percentageTax.name || 'Tax',
       percentage: percentageTax.amount,
+      appliedOnFees: percentageTax.appliedOnFees,
       maxNights: maxNightsExempt,
     }
   } catch (error) {
     console.error('[Guesty] Tax config fetch failed for listing:', listingId, error)
-    // Default to 12% with 30-night exemption for California properties
-    return { percentage: 12, maxNights: 30 }
+    return null
   }
 }
 

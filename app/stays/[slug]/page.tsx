@@ -56,5 +56,34 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
     notFound()
   }
 
-  return <PropertyDetailContent property={property} />
+  const reviewSchema = property.reviews
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VacationRental',
+        name: property.title,
+        description: property.description.summary,
+        url: `https://www.allurahomes.com/stays/${property.slug}`,
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: property.reviews.rating,
+          reviewCount: property.reviews.count,
+          bestRating: property.reviews.bestRating,
+          worstRating: 1,
+        },
+      }
+    : null
+
+  return (
+    <>
+      {reviewSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(reviewSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      <PropertyDetailContent property={property} />
+    </>
+  )
 }

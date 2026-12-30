@@ -15,6 +15,7 @@ import {
   createMockStripeToken,
 } from '@/lib/guesty/stripe-integration'
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js'
+import { DIRECT_BOOKING_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
 
 interface CheckoutModalProps {
   property: Property
@@ -351,16 +352,14 @@ export function CheckoutModal({
             </div>
 
             {/* Cancellation Policy */}
-            {quote.cancellationPolicy && (
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-semibold text-sm mb-2">
-                  Cancellation Policy
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  {quote.cancellationPolicy.description}
-                </p>
-              </div>
-            )}
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <h4 className="font-semibold text-sm mb-2">
+                Cancellation Policy
+              </h4>
+              <p className="text-sm text-muted-foreground">
+                {DIRECT_BOOKING_CANCELLATION_POLICY}
+              </p>
+            </div>
 
             <Button type="submit" className="btn-gold w-full h-12">
               Continue to Payment

@@ -43,6 +43,14 @@ export interface GuestyListing {
     currency: string
     cleaningFee?: number
   }
+  taxes?: Array<{
+    type?: string
+    amount: number
+    name?: string
+    units?: string
+    appliedOnFees?: string[]
+    appliedToAllFees?: boolean
+  }>
   terms?: {
     minNights?: number
     maxNights?: number
@@ -122,9 +130,18 @@ export interface Property {
   matterportUrl?: string
   isGuestFavorite?: boolean
   tax?: {
+    name: string
     percentage: number
+    appliedOnFees?: string[]
     minNights?: number
     maxNights?: number
+  }
+  reviews?: {
+    rating: number
+    count: number
+    bestRating: number
+    sourceLabel: string
+    sourceUrl: string
   }
   // Bedroom data for "Where you'll sleep" section
   listingRooms?: Array<{
