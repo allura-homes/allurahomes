@@ -53,7 +53,7 @@ export function AvailabilityCalendar({
       try {
         const fromDate = new Date()
         const toDate = new Date()
-        toDate.setMonth(toDate.getMonth() + 6)
+        toDate.setFullYear(toDate.getFullYear() + 1)
 
         const res = await fetch(
           `/api/guesty/availability/${propertyId}?from=${toDateStr(fromDate)}&to=${toDateStr(toDate)}`
@@ -86,7 +86,7 @@ export function AvailabilityCalendar({
 
   const minNightsForCheckIn = (checkIn: string | null): number => {
     if (!checkIn) return minNights
-    return availabilityMap.get(checkIn)?.minNights || minNights
+    return Math.max(availabilityMap.get(checkIn)?.minNights || minNights, minNights)
   }
 
   // Check if a date is available
@@ -157,8 +157,7 @@ export function AvailabilityCalendar({
 
   // Navigate months
   const prevMonth = () => {
-    const newMonth = new Date(currentMonth)
-    newMonth.setMonth(newMonth.getMonth() - 1)
+    const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
     const today = new Date()
     if (newMonth.getFullYear() > today.getFullYear() ||
         (newMonth.getFullYear() === today.getFullYear() && newMonth.getMonth() >= today.getMonth())) {
@@ -167,10 +166,9 @@ export function AvailabilityCalendar({
   }
 
   const nextMonth = () => {
-    const newMonth = new Date(currentMonth)
-    newMonth.setMonth(newMonth.getMonth() + 1)
+    const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
     const maxDate = new Date()
-    maxDate.setMonth(maxDate.getMonth() + 6)
+    maxDate.setFullYear(maxDate.getFullYear() + 1)
     if (newMonth <= maxDate) {
       setCurrentMonth(newMonth)
     }

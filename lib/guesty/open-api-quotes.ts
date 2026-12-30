@@ -1,5 +1,9 @@
 import { getGuestyAccessToken } from './api'
 import type { Quote, QuoteLineItem, QuoteRequest } from './booking-engine'
+import {
+  formatGuestyCancellationPolicy,
+  UNREADABLE_CANCELLATION_POLICY,
+} from '@/lib/stays/cancellation-policy'
 
 const GUESTY_API_URL = 'https://open-api.guesty.com/v1'
 
@@ -17,7 +21,11 @@ interface GuestyQuoteResponse {
     ratePlans?: Array<{
       quoteId?: string
       days?: Array<{ date: string; minNights?: number }>
-      ratePlan?: { _id?: string }
+      ratePlan?: {
+        _id?: string
+        cancellationPolicy?: string | null
+        cancellationFee?: number | null
+      }
       money?: {
         money?: {
           invoiceItems?: GuestyQuoteInvoiceItem[]
@@ -60,9 +68,9 @@ export async function getOpenApiQuote(request: QuoteRequest): Promise<Quote> {
       checkOutDateLocalized: request.checkOut,
       guestsCount: request.guests,
       source: 'website',
-      ignoreTerms: false,
-      ignoreCalendar: false,
-      ignoreBlocks: false,
+      ignoreTerms: Boolean(request.ignoreStayRules),
+      ignoreCalendar: Boolean(request.ignoreStayRules),
+      ignoreBlocks: Boolean(request.ignoreStayRules),
     }),
     cache: 'no-store',
   })
@@ -110,6 +118,38 @@ export async function getOpenApiQuote(request: QuoteRequest): Promise<Quote> {
     taxes,
     total: Math.round((subtotal + taxes) * 100) / 100,
     currency,
+    cancellationPolicy: ratePlan?.ratePlan?.cancellationPolicy
+      ? {
+          type: ratePlan.ratePlan.cancellationPolicy,
+          description: formatGuestyCancellationPolicy(
+            ratePlan.ratePlan.cancellationPolicy,
+            ratePlan.ratePlan.cancellationFee
+          ),
+        }
+      : undefined,
     expiresAt: data.expiresAt,
+  }
+}
+
+export async function getListingCancellationPolicy(
+  listingId: string,
+  minNights: number
+): Promise<string> {
+  try {
+    const checkIn = new Date()
+    checkIn.setDate(checkIn.getDate() + 45)
+    const checkOut = new Date(checkIn)
+    checkOut.setDate(checkOut.getDate() + Math.max(minNights, 2))
+    const quote = await getOpenApiQuote({
+      listingId,
+      checkIn: checkIn.toISOString().slice(0, 10),
+      checkOut: checkOut.toISOString().slice(0, 10),
+      guests: 2,
+      ignoreStayRules: true,
+    })
+    return quote.cancellationPolicy?.description || UNREADABLE_CANCELLATION_POLICY
+  } catch (error) {
+    console.error('[Guesty] Cancellation policy lookup failed:', listingId, error)
+    return UNREADABLE_CANCELLATION_POLICY
   }
 }

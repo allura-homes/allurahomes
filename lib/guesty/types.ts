@@ -123,6 +123,8 @@ export interface Property {
   }
   minNights: number
   maxNights?: number
+  calendarMinNights?: number
+  calendarMaxNights?: number
   cancellationPolicy?: string
   videoTourUrl?: string // Legacy - now prefer walkthroughUrl
   walkthroughUrl?: string // Property walkthrough video

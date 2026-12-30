@@ -5,6 +5,7 @@ import { PropertyDetailContent } from './content'
 
 // Allow on-demand generation for paths not returned by generateStaticParams
 export const dynamicParams = true
+export const revalidate = 86400
 
 interface PropertyPageProps {
   params: Promise<{ slug: string }>

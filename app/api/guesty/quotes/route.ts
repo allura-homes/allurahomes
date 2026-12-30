@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getOpenApiQuote } from '@/lib/guesty/open-api-quotes'
+import { getListingById } from '@/lib/guesty/api'
 import type { QuoteRequest } from '@/lib/guesty/booking-engine'
+import { isLongStayListing } from '@/lib/stays/min-stay'
 
 /**
  * POST /api/guesty/quotes
@@ -47,6 +49,20 @@ export async function POST(request: NextRequest) {
             'Guesty credentials are not configured, so an all-in total cannot be calculated.',
         },
         { status: 503 }
+      )
+    }
+
+    const nights = Math.round(
+      (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
+    )
+    const listing = await getListingById(listingId)
+    if (listing && isLongStayListing(listing.minNights) && nights < listing.minNights) {
+      return NextResponse.json(
+        {
+          error: 'These dates do not meet the minimum stay for this home.',
+          message: `This home requires at least ${listing.minNights} nights.`,
+        },
+        { status: 400 }
       )
     }
 

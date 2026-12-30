@@ -9,8 +9,8 @@ import type { Property } from '@/lib/guesty/types'
 import type { Quote } from '@/lib/guesty/booking-engine'
 import { trackBeginCheckout } from '@/lib/analytics/gtm'
 import { useRouter } from 'next/navigation'
-import { DIRECT_BOOKING_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
-import { BOOKING_SITE_PORTFOLIO_REVIEWS } from '@/lib/stays/guest-reviews'
+import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
+import { effectiveMinNights, formatMinStaySummary } from '@/lib/stays/min-stay'
 import { PRIMARY_PHONE_E164 } from '@/lib/site-config'
 
 interface BookingWidgetProps {
@@ -59,16 +59,24 @@ export function BookingWidget({ property }: BookingWidgetProps) {
   const selectedMinNights = useMemo(() => {
     if (!checkIn) return property.minNights
     const day = availabilityDays.find((item) => item.date === checkIn)
-    return day?.minNights || property.minNights
+    return effectiveMinNights(property.minNights, day?.minNights)
   }, [availabilityDays, checkIn, property.minNights])
 
-  const calendarMinNights = useMemo(() => {
-    const values = availabilityDays
-      .map((day) => day.minNights)
-      .filter((value): value is number => typeof value === 'number')
-    if (!values.length) return { min: property.minNights, max: property.minNights }
-    return { min: Math.min(...values), max: Math.max(...values) }
-  }, [availabilityDays, property.minNights])
+  const minStaySummary = useMemo(
+    () =>
+      formatMinStaySummary({
+        listingMinNights: property.minNights,
+        calendarMinNights: property.calendarMinNights,
+        calendarMaxNights: property.calendarMaxNights,
+        selectedMinNights: checkIn ? selectedMinNights : null,
+      }),
+    [checkIn, property.calendarMaxNights, property.calendarMinNights, property.minNights, selectedMinNights]
+  )
+
+  const cancellationText =
+    quote?.cancellationPolicy?.description ||
+    property.cancellationPolicy ||
+    UNREADABLE_CANCELLATION_POLICY
 
   useEffect(() => {
     if (!checkIn || !checkOut) {
@@ -188,15 +196,9 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         </p>
       ) : (
         <p className="mb-4 text-sm text-muted-foreground">
-          No guest rating is published for this home yet.
+          No guest rating for this home yet.
         </p>
       )}
-
-      <p className="mb-6 text-xs text-muted-foreground">
-        {BOOKING_SITE_PORTFOLIO_REVIEWS.sourceLabel}:{' '}
-        {BOOKING_SITE_PORTFOLIO_REVIEWS.rating.toFixed(2)} from{' '}
-        {BOOKING_SITE_PORTFOLIO_REVIEWS.count} reviews
-      </p>
 
       {!quote && (
         <div className="mb-6 space-y-2 text-sm">
@@ -218,7 +220,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
             </div>
           )}
           <p className="text-xs text-muted-foreground">
-            Select dates to see the all-in total, including nightly rate, cleaning fee, and tax.
+            Select dates to see your all-in total: nightly rate, cleaning fee, and tax.
           </p>
         </div>
       )}
@@ -343,20 +345,13 @@ export function BookingWidget({ property }: BookingWidgetProps) {
         <p className="flex justify-between gap-4">
           <span>Minimum stay</span>
           <span className="font-medium text-foreground text-right">
-            {checkIn
-              ? `${selectedMinNights} night${selectedMinNights === 1 ? '' : 's'}`
-              : calendarMinNights.min === calendarMinNights.max
-                ? `${calendarMinNights.min} night${calendarMinNights.min === 1 ? '' : 's'}`
-                : `${calendarMinNights.min} to ${calendarMinNights.max} nights, depending on dates`}
+            {minStaySummary.value}
           </span>
         </p>
-        {!checkIn && property.minNights !== calendarMinNights.max && (
-          <p className="text-xs">
-            The listing default is {property.minNights} night{property.minNights === 1 ? '' : 's'}.
-            Some dates require a longer stay.
-          </p>
+        {minStaySummary.note && (
+          <p className="text-xs">{minStaySummary.note}</p>
         )}
-        <p>{DIRECT_BOOKING_CANCELLATION_POLICY}</p>
+        <p>{cancellationText}</p>
         <p>
           Questions? Call{' '}
           <a
@@ -388,7 +383,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {quote
           ? `All-in total for these dates: ${formatMoney(quote.total)}`
-          : 'The all-in total appears here after you select dates.'}
+          : 'Select dates to see your all-in total here.'}
       </p>
 
       {showCheckout && quote && (

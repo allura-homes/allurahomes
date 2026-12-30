@@ -15,7 +15,7 @@ import {
   createMockStripeToken,
 } from '@/lib/guesty/stripe-integration'
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js'
-import { DIRECT_BOOKING_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
+import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
 
 interface CheckoutModalProps {
   property: Property
@@ -357,7 +357,9 @@ export function CheckoutModal({
                 Cancellation Policy
               </h4>
               <p className="text-sm text-muted-foreground">
-                {DIRECT_BOOKING_CANCELLATION_POLICY}
+                {quote.cancellationPolicy?.description ||
+                  property.cancellationPolicy ||
+                  UNREADABLE_CANCELLATION_POLICY}
               </p>
             </div>
 

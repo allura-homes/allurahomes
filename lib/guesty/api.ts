@@ -7,8 +7,9 @@ import type {
   PropertyFilters,
 } from './types'
 import { applyListingCorrections } from '@/lib/stays/listing-corrections'
-import { getHomeReviews } from '@/lib/stays/guest-reviews'
-import { DIRECT_BOOKING_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
+import { getListingReviewSummary } from './reviews'
+import { getListingCancellationPolicy } from './open-api-quotes'
+import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
 
 // ─── OAuth2 Token Management with Persistent Neon Cache ───────
 
@@ -224,8 +225,7 @@ function normalizeListing(listing: GuestyListing): Property {
     },
     minNights: listing.terms?.minNights || 1,
     maxNights: listing.terms?.maxNights,
-    cancellationPolicy: DIRECT_BOOKING_CANCELLATION_POLICY,
-    reviews: getHomeReviews(slugify(listing.nickname || listing.title)),
+    cancellationPolicy: UNREADABLE_CANCELLATION_POLICY,
     videoTourUrl,
     walkthroughUrl,
     droneUrl,
@@ -316,8 +316,31 @@ export async function getListingBySlug(slug: string): Promise<Property | null> {
   const property = properties.find((p) => p.slug === slug) || null
   if (!property) return null
 
-  const tax = await getListingTaxConfig(property.id)
-  return tax ? { ...property, tax } : property
+  const fromDate = new Date()
+  const toDate = new Date()
+  toDate.setFullYear(toDate.getFullYear() + 1)
+  const startDate = fromDate.toISOString().slice(0, 10)
+  const endDate = toDate.toISOString().slice(0, 10)
+
+  const [tax, reviews, cancellationPolicy, calendarDays] = await Promise.all([
+    getListingTaxConfig(property.id),
+    getListingReviewSummary(property.id),
+    getListingCancellationPolicy(property.id, property.minNights),
+    getListingAvailability(property.id, startDate, endDate),
+  ])
+
+  const calendarMins = calendarDays
+    .map((day) => day.minNights)
+    .filter((value): value is number => typeof value === 'number')
+
+  return {
+    ...property,
+    tax: tax || property.tax,
+    reviews,
+    cancellationPolicy,
+    calendarMinNights: calendarMins.length ? Math.min(...calendarMins) : property.minNights,
+    calendarMaxNights: calendarMins.length ? Math.max(...calendarMins) : property.minNights,
+  }
 }
 
 export async function getListingAvailability(
