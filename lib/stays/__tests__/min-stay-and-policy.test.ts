@@ -33,4 +33,11 @@ describe('min stay rules', () => {
       formatMinStaySummary({ listingMinNights: 3, calendarMinNights: 2, calendarMaxNights: 5 }).note
     ).toBe('Usually 3 nights.')
   })
+
+  it('treats a 12-month calendar floor of 28 or more as a long stay', () => {
+    expect(
+      formatMinStaySummary({ listingMinNights: 6, calendarMinNights: 30, calendarMaxNights: 30 })
+    ).toEqual({ value: '30 nights' })
+    expect(effectiveMinNights(6, 30)).toBe(30)
+  })
 })

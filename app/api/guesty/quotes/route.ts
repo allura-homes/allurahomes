@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getOpenApiQuote } from '@/lib/guesty/open-api-quotes'
-import { getListingById } from '@/lib/guesty/api'
+import { getListingAvailability, getListingById } from '@/lib/guesty/api'
 import type { QuoteRequest } from '@/lib/guesty/booking-engine'
-import { isLongStayListing } from '@/lib/stays/min-stay'
+import { isLongStayListing, stayFloorNights } from '@/lib/stays/min-stay'
 
 /**
  * POST /api/guesty/quotes
@@ -56,14 +56,29 @@ export async function POST(request: NextRequest) {
       (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
     )
     const listing = await getListingById(listingId)
-    if (listing && isLongStayListing(listing.minNights) && nights < listing.minNights) {
-      return NextResponse.json(
-        {
-          error: 'These dates do not meet the minimum stay for this home.',
-          message: `This home requires at least ${listing.minNights} nights.`,
-        },
-        { status: 400 }
+    if (listing) {
+      const fromDate = new Date()
+      const toDate = new Date()
+      toDate.setFullYear(toDate.getFullYear() + 1)
+      const calendarDays = await getListingAvailability(
+        listingId,
+        fromDate.toISOString().slice(0, 10),
+        toDate.toISOString().slice(0, 10)
       )
+      const calendarMins = calendarDays
+        .map((day) => day.minNights)
+        .filter((value): value is number => typeof value === 'number')
+      const calendarMinNights = calendarMins.length ? Math.min(...calendarMins) : null
+      const floor = stayFloorNights(listing.minNights, calendarMinNights)
+      if (isLongStayListing(listing.minNights, calendarMinNights) && nights < floor) {
+        return NextResponse.json(
+          {
+            error: 'These dates do not meet the minimum stay for this home.',
+            message: `This home requires at least ${floor} nights.`,
+          },
+          { status: 400 }
+        )
+      }
     }
 
     const quoteRequest: QuoteRequest = {

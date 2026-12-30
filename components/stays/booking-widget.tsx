@@ -10,7 +10,7 @@ import type { Quote } from '@/lib/guesty/booking-engine'
 import { trackBeginCheckout } from '@/lib/analytics/gtm'
 import { useRouter } from 'next/navigation'
 import { UNREADABLE_CANCELLATION_POLICY } from '@/lib/stays/cancellation-policy'
-import { effectiveMinNights, formatMinStaySummary } from '@/lib/stays/min-stay'
+import { effectiveMinNights, formatMinStaySummary, stayFloorNights } from '@/lib/stays/min-stay'
 import { PRIMARY_PHONE_E164 } from '@/lib/site-config'
 
 interface BookingWidgetProps {
@@ -59,8 +59,11 @@ export function BookingWidget({ property }: BookingWidgetProps) {
   const selectedMinNights = useMemo(() => {
     if (!checkIn) return property.minNights
     const day = availabilityDays.find((item) => item.date === checkIn)
-    return effectiveMinNights(property.minNights, day?.minNights)
-  }, [availabilityDays, checkIn, property.minNights])
+    return effectiveMinNights(
+      stayFloorNights(property.minNights, property.calendarMinNights),
+      day?.minNights
+    )
+  }, [availabilityDays, checkIn, property.calendarMinNights, property.minNights])
 
   const minStaySummary = useMemo(
     () =>
@@ -282,7 +285,7 @@ export function BookingWidget({ property }: BookingWidgetProps) {
             onSelectCheckIn={setCheckIn}
             onSelectCheckOut={setCheckOut}
             onAvailabilityLoaded={setAvailabilityDays}
-            minNights={property.minNights}
+            minNights={stayFloorNights(property.minNights, property.calendarMinNights)}
           />
         </div>
       )}
