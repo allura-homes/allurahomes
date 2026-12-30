@@ -6,6 +6,7 @@ import type {
   Property,
   PropertyFilters,
 } from './types'
+import { getGuestyPropertyHref } from '../booking'
 
 // ─── OAuth2 Token Management with Persistent Neon Cache ───────
 
@@ -397,16 +398,11 @@ export function getBookingUrl(
   checkOut?: string,
   guests?: number
 ): string {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_GUESTY_BOOKING_URL ||
-    'https://reservations.allurahomes.com'
-
   // Guesty booking engine URL format (goes directly to checkout with dates pre-filled)
   // /en/properties/{id} with checkIn/checkOut pre-selects dates and goes to checkout
-  const url = new URL(`${baseUrl}/en/properties/${listingId}`)
-  url.searchParams.set('minOccupancy', String(guests || 1))
-  if (checkIn) url.searchParams.set('checkIn', checkIn)
-  if (checkOut) url.searchParams.set('checkOut', checkOut)
-
-  return url.toString()
+  return getGuestyPropertyHref(listingId, {
+    checkIn,
+    checkOut,
+    guests: guests || 1,
+  })
 }

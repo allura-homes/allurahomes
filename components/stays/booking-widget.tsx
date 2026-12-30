@@ -9,6 +9,10 @@ import type { Property } from '@/lib/guesty/types'
 import type { Quote } from '@/lib/guesty/booking-engine'
 import { trackBeginCheckout } from '@/lib/analytics/gtm'
 import { useRouter } from 'next/navigation'
+import {
+  USE_GUESTY_BOOKING_ENGINE,
+  getGuestBookingPropertyHref,
+} from '@/lib/booking'
 
 interface BookingWidgetProps {
   property: Property
@@ -83,7 +87,14 @@ export function BookingWidget({ property }: BookingWidgetProps) {
     fetchQuote()
   }, [checkIn, checkOut, guests, property.id])
 
-  const canBook = checkIn && checkOut && quote && !loadingQuote
+  const canBook = USE_GUESTY_BOOKING_ENGINE
+    ? true
+    : Boolean(checkIn && checkOut && quote && !loadingQuote)
+  const guestyBookingHref = getGuestBookingPropertyHref(property.id, {
+    checkIn,
+    checkOut,
+    guests,
+  })
 
   const handleBookNow = () => {
     if (!canBook) return
@@ -94,11 +105,11 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       property.title,
       property.location.city,
       property.bedrooms,
-      quote.total,
-      quote.nights,
-      quote.currency
+      quote?.total ?? property.pricing.basePrice,
+      quote?.nights ?? 1,
+      quote?.currency ?? property.pricing.currency
     )
-    
+
     setShowCheckout(true)
   }
 
@@ -282,22 +293,45 @@ export function BookingWidget({ property }: BookingWidgetProps) {
       )}
 
       {/* Book Button */}
-      <Button
-        onClick={handleBookNow}
-        disabled={!canBook}
-        className="btn-gold w-full h-14 text-base gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {loadingQuote ? (
-          <>
-            <Loader2 className="size-4 animate-spin" />
-            Loading...
-          </>
-        ) : canBook ? (
-          'Book Now'
-        ) : (
-          'Select Dates to Book'
-        )}
-      </Button>
+      {USE_GUESTY_BOOKING_ENGINE ? (
+        <Button asChild className="btn-gold w-full h-14 text-base gap-2">
+          <a
+            href={guestyBookingHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackBeginCheckout(
+                property.id,
+                property.title,
+                property.location.city,
+                property.bedrooms,
+                quote?.total ?? property.pricing.basePrice,
+                quote?.nights ?? 1,
+                quote?.currency ?? property.pricing.currency
+              )
+            }}
+          >
+            Book Now
+          </a>
+        </Button>
+      ) : (
+        <Button
+          onClick={handleBookNow}
+          disabled={!canBook}
+          className="btn-gold w-full h-14 text-base gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {loadingQuote ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              Loading...
+            </>
+          ) : canBook ? (
+            'Book Now'
+          ) : (
+            'Select Dates to Book'
+          )}
+        </Button>
+      )}
 
       {/* Info */}
       <div className="mt-4 space-y-2 text-sm text-muted-foreground">

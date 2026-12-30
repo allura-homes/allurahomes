@@ -1,8 +1,9 @@
 import { BRAND } from './constants'
+import { getGuestyCitySearchHref } from './booking'
 import { HOME_COUNT_PHRASE, HOME_COUNT_PHRASE_CAPITALIZED } from './site-config'
 
 function cityBookingUrl(city: string) {
-  return `https://reservations.allurahomes.com/en/properties?city=${encodeURIComponent(city)}&country=United+States&minOccupancy=1`
+  return getGuestyCitySearchHref(city)
 }
 
 export type MetroCity = {
