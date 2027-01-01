@@ -4,12 +4,12 @@ import { BRAND } from '@/lib/constants'
 import {
   FORM_URL,
   BOOK_CALL_URL,
-  GUEST_BOOKING_HREF,
   HOUSING_PARTNERS_PATH,
   PRIMARY_PHONE_DISPLAY,
   PRIMARY_PHONE_E164,
   MARKETS,
 } from '@/lib/site-config'
+import { getGuestBookingCityHref, getGuestBookingHref } from '@/lib/booking'
 import { Instagram, Facebook, Linkedin, Phone, Mail, MapPin } from 'lucide-react'
 
 const footerColumns = [
@@ -26,7 +26,7 @@ const footerColumns = [
   },
   {
     title: 'For Guests',
-    links: [{ label: 'Browse Homes', href: GUEST_BOOKING_HREF, external: true }],
+    links: [{ label: 'Browse Homes', href: getGuestBookingHref(), external: true }],
   },
   {
     title: 'Resources',
@@ -140,9 +140,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
               {MARKETS.map((market) => (
                 <li key={market}>
                   <a
-                    href={['French Valley', 'Los Angeles', 'Palm Springs'].includes(market)
-                      ? `${GUEST_BOOKING_HREF}/s`
-                      : `${GUEST_BOOKING_HREF}/s?${new URLSearchParams({ city: market, state: 'California', country: 'US' })}`}
+                    href={getGuestBookingCityHref(market)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"

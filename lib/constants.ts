@@ -1,4 +1,5 @@
 import { PHONE_DISPLAY, HOME_COUNT_PHRASE_CAPITALIZED } from './site-config'
+import { getFeaturedPropertyBookingHref, getGuestBookingHref } from './booking'
 
 // ─── Brand ────────────────────────────────────────────────────
 export const BRAND = {
@@ -8,7 +9,7 @@ export const BRAND = {
   phone: PHONE_DISPLAY,
   email: 'support@allurahomes.com',
   address: 'San Diego, CA',
-  bookingUrl: 'https://book.allurahomes.com',
+  bookingUrl: getGuestBookingHref(),
   calendarUrl: '/book-a-call',
   social: {
     instagram: 'https://www.instagram.com/allurahomes',
@@ -55,7 +56,7 @@ export const NAV_ITEMS = [
   { label: 'Contact', href: '/contact' },
   {
     label: 'Browse Homes',
-    href: 'https://book.allurahomes.com',
+    href: getGuestBookingHref(),
   },
 ] as const
 
@@ -170,7 +171,7 @@ export const FEATURED_PROPERTIES = [
     beds: 3,
     baths: 2.5,
     guests: 6,
-    href: 'https://book.allurahomes.com/property/710907395953394820',
+    href: getFeaturedPropertyBookingHref('southPark'),
   },
   {
     title: 'Wine Country | Pool. Spa. Game Room. Fire Pit. BBQ',
@@ -179,7 +180,7 @@ export const FEATURED_PROPERTIES = [
     beds: 5,
     baths: 4,
     guests: 10,
-    href: 'https://book.allurahomes.com/property/710286979736011811',
+    href: getFeaturedPropertyBookingHref('champagne'),
   },
   {
     title: 'Desert Princess: Dual Masters, Private Pool & Spa',
@@ -188,7 +189,7 @@ export const FEATURED_PROPERTIES = [
     beds: 2,
     baths: 2.5,
     guests: 5,
-    href: 'https://book.allurahomes.com/property/710224691280740793',
+    href: getFeaturedPropertyBookingHref('desertPrincess'),
   },
 ] as const
 

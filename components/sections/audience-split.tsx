@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { Home, Plane, ArrowRight } from 'lucide-react'
 import { AnimateOnScroll } from '@/components/animate-on-scroll'
 import { BRAND } from '@/lib/constants'
-import { FORM_URL, BOOK_CALL_URL, GUEST_BOOKING_HREF } from '@/lib/site-config'
+import { FORM_URL, BOOK_CALL_URL } from '@/lib/site-config'
+import { getGuestBookingHref } from '@/lib/booking'
 
 export function AudienceSplit() {
   return (
@@ -60,7 +61,7 @@ export function AudienceSplit() {
           {/* Guest Card */}
           <AnimateOnScroll delay={0.2}>
             <a
-              href={GUEST_BOOKING_HREF}
+              href={getGuestBookingHref()}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-border bg-card p-10 text-center transition-all duration-300 hover:-translate-y-1 hover:border-gold/30 hover:shadow-xl lg:p-14"
